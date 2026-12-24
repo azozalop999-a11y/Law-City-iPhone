@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>مدينة القانون - RP Phone</title>
+<style>
+  :root {
+    --bg: #07090d;
+    --glass: rgba(20, 24, 33, 0.88);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --text: #f8fafc;
+    --accent: #3b82f6;
+    --green: #22c55e;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100dvh;
+    background: radial-gradient(circle at 50% 0%, #172033 0%, var(--bg) 65%);
+    color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Tahoma, sans-serif;
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
+  }
+  .phone-shell {
+    width: 100%; height: 100dvh; max-width: 430px; max-height: 920px;
+    background: #0b0e14; position: relative; overflow: hidden;
+    display: flex; flex-direction: column;
+    border: 1px solid rgba(255,255,255,0.12);
+    background-size: cover; background-position: center;
+  }
+  @media (min-width: 640px) {
+    .phone-shell { height: 92dvh; border-radius: 44px; box-shadow: 0 24px 80px rgba(0,0,0,0.75); }
+  }
+  .wallpaper-overlay {
+    position: absolute; inset: 0; background: rgba(7, 10, 18, 0.62);
+    pointer-events: none; z-index: 1;
+  }
+  .status-bar {
+    height: 44px; padding: 10px 18px 4px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; font-weight: 700; z-index: 30; flex-shrink: 0; position: relative;
+  }
+  .island {
+    width: 112px; height: 26px; background: #000; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 10px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  .screen { display: none; flex: 1; min-height: 0; flex-direction: column; position: relative; z-index: 5; }
+  .screen.active { display: flex; }
+  .lock-screen {
+    justify-content: space-between; align-items: center; padding: 32px 22px 28px; text-align: center;
+    background: linear-gradient(180deg, rgba(19,34,56,0.75) 0%, rgba(9,12,18,0.88) 100%);
+  }
+  .lock-clock { font-size: 62px; font-weight: 800; line-height: 1; margin-top: 10px; }
+  .lock-btn {
+    width: 100%; max-width: 300px; padding: 16px; border-radius: 999px; border: 0;
+    background: #fff; color: #090c12; font-size: 17px; font-weight: 800; cursor: pointer;
+    touch-action: manipulation;
+  }
+  .home-screen { padding: 10px 18px 14px; justify-content: space-between; }
+  .profile-pill {
+    text-align: center; padding: 8px 12px; border-radius: 16px;
+    background: var(--glass); border: 1px solid var(--glass-border); font-size: 13px;
+  }
+  .app-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 20px;
+    padding: 14px 6px; overflow-y: auto; flex: 1; align-content: start;
+  }
+  .app-tile {
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    cursor: pointer; position: relative; user-select: none; background: transparent; border: 0; color: inherit;
+    padding: 0; touch-action: manipulation;
+  }
+  .app-icon {
+    width: 70px; height: 70px; border-radius: 20px; display: flex; align-items: center; justify-content: center;
+    font-size: 30px; box-shadow: 0 10px 24px rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.18);
+  }
+  .app-label { font-size: 13px; font-weight: 700; }
+  .badge {
+    position: absolute; top: -4px; right: calc(50% - 42px); min-width: 20px; height: 20px;
+    border-radius: 999px; background: var(--red); color: #fff; font-size: 11px; font-weight: 800;
+    display: none; align-items: center; justify-content: center; padding: 0 5px;
+  }
+  .badge.show { display: flex; }
+  .dock {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 12px 16px;
+    border-radius: 28px; background: var(--glass); border: 1px solid var(--glass-border);
+  }
+  .dock .app-icon { width: 56px; height: 56px; border-radius: 16px; font-size: 24px; margin: 0 auto; }
+  .app-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 14px; border-bottom: 1px solid var(--glass-border); background: rgba(11,14,20,0.92); flex-shrink: 0;
+  }
+  .back-btn { background: rgba(255,255,255,0.16); color: #fff; border: 0; border-radius: 12px; padding: 7px 12px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+  .app-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  input, textarea, select {
+    width: 100%; border-radius: 12px; border: 1px solid var(--glass-border);
+    background: rgba(255,255,255,0.06); color: #fff; padding: 10px 12px; font-size: 14px; outline: none;
+  }
+  .btn { border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 800; font-size: 14px; cursor: pointer; color: #fff; background: var(--accent); touch-action: manipulation; }
+  .btn.green { background: var(--green); color: #052e16; }
+  .btn.red { background: var(--red); }
+  .btn.ghost { background: rgba(255,255,255,0.12); }
+  .btn.sm { padding: 6px 10px; font-size: 12px; }
+  .btn.active { background: #dc2626; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border); color: #e2e8f0; cursor: pointer;
+  }
+  .chip.active { background: #ec4899; color: #fff; border-color: transparent; }
+  .sound-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 10px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+    font-size: 12px;
+  }
+  .contact-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); font-size:13px; }
+  .pill-tag { font-size:11px; padding:2px 8px; border-radius:999px; background:rgba(59,130,246,0.22); color:#93c5fd; font-weight:700; }
+  .voice-player { margin-top:6px; padding:6px 8px; border-radius:10px; background:rgba(0,0,0,0.28); }
+  .rec-live { color:#f87171; font-weight:800; font-size:12px; }
+  .call-box { border:1px solid rgba(34,197,94,0.35); background:rgba(20,83,45,0.28); border-radius:14px; padding:10px; display:none; flex-direction:column; gap:8px; }
+  .call-box.active { display:flex; }
+  .cam-stage { min-height:230px; border-radius:18px; overflow:hidden; background:#000; position:relative; display:flex; align-items:center; justify-content:center; }
+  .cam-stage video { width:100%; height:100%; object-fit:cover; }
+  .media-thumb { width:100%; max-height:230px; border-radius:14px; object-fit:cover; background:#000; }
+  .wall-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .wall-item { position:relative; border-radius:12px; overflow:hidden; border:2px solid transparent; cursor:pointer; aspect-ratio:9/16; background:#111827; }
+  .wall-item.selected { border-color:#22c55e; }
+  .wall-item img { width:100%; height:100%; object-fit:cover; display:block; }
+  .radio-shell { background: linear-gradient(180deg, #272d38, #141820); border: 2px solid #3b4456; border-radius: 24px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .radio-lcd { background: #0c1914; border: 2px solid #224435; border-radius: 16px; padding: 14px; text-align: center; color: #6ee7b7; }
+  .radio-freq { font-size: 36px; font-weight: 900; }
+  .home-bar { height: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; background: transparent; border: 0; width: 100%; z-index: 25; touch-action: manipulation; position: relative; }
+  .home-bar::after { content: ""; width: 120px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.55); }
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+    background: rgba(15,23,42,0.96); color: #fff; padding: 9px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; z-index: 90; display: none; border: 1px solid var(--glass-border);
+  }
+  .toast.show { display: block; }
+  .cloud-ok { color:#4ade80; font-weight:700; font-size:12px; }
+  .cloud-off { color:#fbbf24; font-weight:700; font-size:12px; }
+
+  .wa-search { width:100%; border-radius:999px; border:1px solid rgba(255,255,255,0.12); background:#1c2229; color:#f1f5f9; padding:8px 14px; font-size:13px; outline:none; }
+  .wa-list-wrap { display:flex; flex-direction:column; gap:2px; }
+  .wa-row { display:flex; align-items:center; gap:10px; padding:10px 8px; border-radius:14px; cursor:pointer; background:transparent; border:0; color:inherit; text-align:right; width:100%; touch-action:manipulation; }
+  .wa-row:hover, .wa-row.active { background:rgba(255,255,255,0.08); }
+  .wa-avatar { width:44px; height:44px; border-radius:999px; background:#2563eb; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:15px; flex-shrink:0; color:#fff; }
+  .wa-row-main { flex:1; min-width:0; }
+  .wa-row-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .wa-row-name { font-weight:800; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .wa-row-time { font-size:11px; color:#94a3b8; flex-shrink:0; }
+  .wa-row-sub { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:2px; font-size:12px; color:#94a3b8; }
+  .wa-row-preview { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .wa-unread { min-width:20px; height:20px; border-radius:999px; background:#22c55e; color:#052e16; font-size:11px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; padding:0 6px; flex-shrink:0; }
+  .wa-chat-surface {
+    flex:1; min-height:240px; border-radius:18px; padding:10px; overflow-y:auto; max-height:280px;
+    display:flex; flex-direction:column; gap:8px;
+    background-color:#0b141a;
+    background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size:18px 18px;
+    border:1px solid rgba(255,255,255,0.09);
+  }
+  .wa-day-sep { align-self:center; font-size:11px; color:#cbd5e1; background:#182229; padding:3px 10px; border-radius:999px; }
+  .wa-bubble { max-width:84%; padding:8px 10px; border-radius:12px; font-size:13px; line-height:1.4; }
+  .wa-bubble.me { align-self:flex-start; background:#005c4b; color:#f8fafc; }
+  .wa-bubble.them { align-self:flex-end; background:#202c33; color:#f8fafc; }
+  .wa-meta { display:flex; justify-content:flex-end; align-items:center; gap:4px; font-size:10px; color:#cbd5e1; margin-top:3px; }
+  .wa-checks { color:#53bdeb; font-weight:900; }
+  .wa-topbar { display:flex; justify-content:space-between; align-items:center; gap:8px; padding-bottom:6px; border-bottom:1px solid rgba(255,255,255,0.08); }
+
+
+  .tt-shell { display:flex; flex-direction:column; gap:10px; }
+  .tt-top-tabs { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; border-bottom:1px solid rgba(255,255,255,0.08); }
+  .tt-tab { background:transparent; border:0; color:#94a3b8; font-weight:800; font-size:13px; padding:6px 10px; cursor:pointer; white-space:nowrap; position:relative; }
+  .tt-tab.active { color:#fff; }
+  .tt-tab.active::after { content:""; position:absolute; bottom:-5px; left:10%; right:10%; height:2px; background:#fff; border-radius:999px; }
+  .tt-feed-card { position:relative; border-radius:18px; overflow:hidden; background:#090c12; border:1px solid rgba(255,255,255,0.12); min-height:360px; display:flex; flex-direction:column; justify-content:flex-end; }
+  .tt-media-bg { width:100%; height:360px; object-fit:cover; display:block; background:#000; }
+  .tt-overlay-grad { position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0.12) 40%, rgba(0,0,0,0.88) 100%); pointer-events:none; }
+  .tt-side-actions { position:absolute; left:10px; bottom:74px; display:flex; flex-direction:column; align-items:center; gap:12px; z-index:4; }
+  .tt-act-btn { background:rgba(15,23,42,0.72); border:1px solid rgba(255,255,255,0.16); color:#fff; border-radius:999px; width:42px; height:42px; display:flex; align-items:center; justify-content:center; font-size:18px; cursor:pointer; touch-action:manipulation; }
+  .tt-act-btn.liked { background:#e11d48; border-color:#fb7185; }
+  .tt-act-btn.saved { background:#eab308; color:#090c12; border-color:#fde047; }
+  .tt-act-count { font-size:11px; font-weight:800; color:#f8fafc; text-shadow:0 1px 4px rgba(0,0,0,0.8); margin-top:-8px; }
+  .tt-bottom-meta { position:relative; z-index:4; padding:12px 62px 12px 12px; margin-top:-130px; display:flex; flex-direction:column; gap:5px; }
+  .tt-author-row { display:flex; align-items:center; gap:8px; }
+  .tt-follow-pill { border:0; border-radius:999px; padding:3px 9px; font-size:11px; font-weight:800; background:#fe2c55; color:#fff; cursor:pointer; }
+  .tt-follow-pill.following { background:rgba(255,255,255,0.22); }
+  .tt-comments-box { background:#111622; border-top:1px solid rgba(255,255,255,0.1); padding:10px; display:none; flex-direction:column; gap:8px; z-index:5; }
+  .tt-comments-box.open { display:flex; }
+  .tt-profile-banner { border-radius:18px; overflow:hidden; background:#111622; border:1px solid rgba(255,255,255,0.12); }
+  .tt-cover { height:90px; background:linear-gradient(135deg,#1e293b,#0f172a); }
+  .tt-profile-main { padding:0 12px 12px; margin-top:-32px; display:flex; flex-direction:column; gap:8px; }
+  .tt-pfp { width:64px; height:64px; border-radius:999px; background:#090c12; border:3px solid #111622; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:900; }
+  .tt-stats { display:flex; gap:16px; font-size:12px; color:#cbd5e1; }
+  .tt-stats b { color:#fff; font-size:14px; }
+  .tt-grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
+  .tt-grid-cell { position:relative; aspect-ratio:3/4; background:#090c12; border-radius:8px; overflow:hidden; cursor:pointer; border:0; padding:0; }
+  .tt-grid-cell img, .tt-grid-cell video { width:100%; height:100%; object-fit:cover; display:block; }
+  .tt-pin-tag { position:absolute; top:5px; right:5px; background:#fe2c55; color:#fff; font-size:10px; font-weight:800; padding:2px 6px; border-radius:6px; }
+  .tt-views-tag { position:absolute; bottom:5px; left:5px; color:#fff; font-size:10px; font-weight:800; text-shadow:0 1px 4px #000; }
+  .tt-subnav { display:flex; justify-content:space-around; padding:8px 6px; border-top:1px solid rgba(255,255,255,0.1); background:#0b0e14; border-radius:16px; }
+  .tt-subnav-btn { background:transparent; border:0; color:#94a3b8; font-size:11px; font-weight:800; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; }
+  .tt-subnav-btn.active { color:#fff; }
+
+
+  .phone-shell {
+    background-color: #09090b;
+    background-image: url("");
+    background-size: cover;
+    background-position: center;
+  }
+  .wallpaper-overlay {
+    background: linear-gradient(180deg, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.12) 45%, rgba(0,0,0,0.42) 100%);
+  }
+  .app-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px 14px;
+    padding: 18px 8px;
+  }
+  .app-icon {
+    width: 66px; height: 66px; border-radius: 17px;
+    overflow: hidden; padding: 0;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.42);
+    border: 1px solid rgba(255,255,255,0.24);
+    background: transparent;
+  }
+  .app-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .app-label {
+    font-size: 12px; font-weight: 600; color: #fff;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+  }
+  .dock {
+    background: rgba(255, 255, 255, 0.20);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 30px;
+    padding: 10px 14px;
+  }
+  .dock .app-icon { width: 58px; height: 58px; border-radius: 15px; }
+  .profile-pill {
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+</style>
+</head>
+<body>
+<div class="phone-shell" id="phone-shell">
+  <div class="wallpaper-overlay"></div>
+  <div class="status-bar">
+    <span id="clock-top">09:41</span>
+    <div class="island"><span class="dot"></span><span>مدينة القانون</span></div>
+    <span>5G</span>
+  </div>
+
+  <section class="screen lock-screen active" id="screen-lock">
+    <div>
+      <div style="font-size:14px; color:#cbd5e1;">مدينة القانون • جوال RP</div>
+      <div class="lock-clock" id="lock-clock">09:41</div>
+      <div id="lock-date" style="font-size:14px; color:#94a3b8; margin-top:6px;"></div>
+    </div>
+    <div class="card" style="width:100%; text-align:center;">
+      <div style="font-size:13px; color:#cbd5e1;">مخصص لمتصفحات الجوال (سفاري / كروم)</div>
+    </div>
+    <button type="button" class="lock-btn" id="btn-unlock">فتح قفل الجوال</button>
+  </section>
+
+  <section class="screen home-screen" id="screen-home">
+    <div class="profile-pill">
+      <strong id="home-name">لاعب مدينة القانون</strong> • <span id="home-phone" dir="ltr">0500000000</span>
+    </div>
+    <div class="app-grid">
+      <button type="button" class="app-tile" data-app="whatsapp"><div class="badge" id="badge-wa">0</div><div class="app-icon"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'>      <defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%234ade80'/><stop offset='1' stop-color='%2315803d'/></linearGradient></defs>      <rect width='120' height='120' rx='28' fill='url(%23g)'/>      <path fill='%23fff' d='M60 24c-19.9 0-36 15.6-36 34.8 0 6.8 2 13.4 5.8 19L24 96l19-5.6c5.3 2.9 11.1 4.4 17 4.4 19.9 0 36-15.6 36-34.8S79.9 24 60 24zm18.4 48.8c-.8 2.2-4.6 4.2-6.4 4.4-1.7.2-3.9.3-6.3-.5-1.5-.5-3.3-1.1-5.7-2.1-10-4.2-16.5-14.2-17-14.9-.5-.7-4.1-5.3-4.1-10.1s2.5-7.2 3.4-8.2c.9-1 2-1.2 2.7-1.2h1.9c.6 0 1.5-.2 2.3 1.8.9 2.1 3 7.1 3.3 7.6.2.5.4 1.1.1 1.8-.3.7-.5 1.1-1 1.7-.5.6-1 1.3-1.4 1.8-.5.5-1 1.1-.4 2.1.6 1 2.7 4.4 5.8 7.1 4 3.5 7.4 4.6 8.4 5.1 1 .5 1.6.4 2.2-.3.6-.7 2.5-2.9 3.2-3.9.7-1 1.3-.8 2.2-.5.9.3 5.7 2.6 6.7 3.1 1 .5 1.6.7 1.9 1.1.3.4.3 2.3-.5 4.5z'/>    </svg>" alt="واتساب" /></div><div class="app-label">واتساب</div></button>
+      <button type="button" class="app-tile" data-app="x"><div class="badge" id="badge-x">0</div><div class="app-icon"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'>      <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%231f2937'/><stop offset='1' stop-color='%23030712'/></linearGradient></defs>      <rect width='120' height='120' rx='28' fill='url(%23g)'/>      <path fill='%23fff' d='M70.6 54.4L93.5 28h-5.4L68.2 50.8 52.3 28H34l24 34.4L34 90h5.4l21.1-24.1L77.4 90H95.7L70.6 54.4zm-7.4 8.5l-2.4-3.4L41.4 32h8.3l15.4 21.7 2.4 3.4 20.1 28.4h-8.3L63.2 62.9z'/>    </svg>" alt="منصة X" /></div><div class="app-label">منصة X</div></button>
+      <button type="button" class="app-tile" data-app="tiktok"><div class="badge" id="badge-tt">0</div><div class="app-icon"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'>      <rect width='120' height='120' rx='28' fill='%23090a0f'/>      <path fill='%2325f4ee' d='M73 27h9.5c1.2 6.8 5.2 11.4 12 12.6v9.6c-4.7-.1-8.9-1.5-12.5-4v24.6c0 14.3-11.4 24.2-25.3 24.2-5.4 0-10.4-1.7-14.5-4.7l6.2-8.2c2.5 1.9 5.5 3 8.8 3 7.6 0 13.7-5.6 13.7-13.9V27z'/>      <path fill='%23fe2c55' d='M69 27h9.5c1.2 6.8 5.2 11.4 12 12.6v9.6c-4.7-.1-8.9-1.5-12.5-4v24.6c0 14.3-11.4 24.2-25.3 24.2-13.7 0-24.2-10.4-24.2-24.2 0-13.3 10.2-23.8 23.4-24.2v10.2c-7.4.4-12.8 6.4-12.8 14 0 7.8 6.1 13.8 13.8 13.8 7.6 0 13.7-5.6 13.7-13.9V27z'/>    </svg>" alt="تيك توك" /></div><div class="app-label">تيك توك</div></button>
+      <button type="button" class="app-tile" data-app="camera"><div class="app-icon"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'>      <defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23f8fafc'/><stop offset='1' stop-color='%23cbd5e1'/></linearGradient></defs>      <rect width='120' height='120' rx='28' fill='url(%23g)'/>      <rect x='24' y='38' width='72' height='50' rx='14' fill='%231e293b'/>      <path fill='%23334155' d='M42 38l6-10h24l6 10z'/>      <circle cx='60' cy='63' r='16' fill='%230f172a' stroke='%2360a5fa' stroke-width='5'/>      <circle cx='55' cy='58' r='4' fill='%23bae6fd'/>    </svg>" alt="الكاميرا" /></div><div class="app-label">الكاميرا</div></button>
+      <button type="button" class="app-tile" data-app="radio"><div class="app-icon"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'>      <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23fbbf24'/><stop offset='1' stop-color='%23b45309'/></linearGradient></defs>      <rect width='120' height='120' rx='28' fill='url(%23g)'/>      <rect x='26' y='42' width='68' height='50' rx='12' fill='%231c1917'/>      <rect x='35' y='51' width='32' height='16' rx='4' fill='%2334d399'/>      <circle cx='80' cy='66' r='8' fill='%2357534e'/>      <line x1='78' y1='42' x2='90' y2='20' stroke='%23fef3c7' stroke-width='5' stroke-linecap='round'/>    </svg>" alt="الراديو" /></div><div class="app-label">الراديو</div></button>
+      <button type="button" class="app-tile" data-app="settings"><div class="app-icon"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'>      <defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%2394a3b8'/><stop offset='1' stop-color='%23334155'/></linearGradient></defs>      <rect width='120' height='120' rx='28' fill='url(%23g)'/>      <circle cx='60' cy='60' r='24' fill='none' stroke='%23fff' stroke-width='11' stroke-dasharray='14 9'/>      <circle cx='60' cy='60' r='11' fill='%23e2e8f0'/>    </svg>" alt="الإعدادات" /></div><div class="app-label">الإعدادات</div></button>
+    </div>
+    <div class="dock">
+      <button type="button" class="app-tile" data-app="whatsapp"><div class="app-icon"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'>      <defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%234ade80'/><stop offset='1' stop-color='%2315803d'/></linearGradient></defs>      <rect width='120' height='120' rx='28' fill='url(%23g)'/>      <path fill='%23fff' d='M60 24c-19.9 0-36 15.6-36 34.8 0 6.8 2 13.4 5.8 19L24 96l19-5.6c5.3 2.9 11.1 4.4 17 4.4 19.9 0 36-15.6 36-34.8S79.9 24 60 24zm18.4 48.8c-.8 2.2-4.6 4.2-6.4 4.4-1.7.2-3.9.3-6.3-.5-1.5-.5-3.3-1.1-5.7-2.1-10-4.2-16.5-14.2-17-14.9-.5-.7-4.1-5.3-4.1-10.1s2.5-7.2 3.4-8.2c.9-1 2-1.2 2.7-1.2h1.9c.6 0 1.5-.2 2.3 1.8.9 2.1 3 7.1 3.3 7.6.2.5.4 1.1.1 1.8-.3.7-.5 1.1-1 1.7-.5.6-1 1.3-1.4 1.8-.5.5-1 1.1-.4 2.1.6 1 2.7 4.4 5.8 7.1 4 3.5 7.4 4.6 8.4 5.1 1 .5 1.6.4 2.2-.3.6-.7 2.5-2.9 3.2-3.9.7-1 1.3-.8 2.2-.5.9.3 5.7 2.6 6.7 3.1 1 .5 1.6.7 1.9 1.1.3.4.3 2.3-.5 4.5z'/>    </svg>" alt="واتساب" /></div></button>
+      <button type="button" class="app-tile" data-app="camera"><div class="app-icon"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'>      <defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23f8fafc'/><stop offset='1' stop-color='%23cbd5e1'/></linearGradient></defs>      <rect width='120' height='120' rx='28' fill='url(%23g)'/>      <rect x='24' y='38' width='72' height='50' rx='14' fill='%231e293b'/>      <path fill='%23334155' d='M42 38l6-10h24l6 10z'/>      <circle cx='60' cy='63' r='16' fill='%230f172a' stroke='%2360a5fa' stroke-width='5'/>      <circle cx='55' cy='58' r='4' fill='%23bae6fd'/>    </svg>" alt="الكاميرا" /></div></button>
+      <button type="button" class="app-tile" data-app="settings"><div class="app-icon"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'>      <defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%2394a3b8'/><stop offset='1' stop-color='%23334155'/></linearGradient></defs>      <rect width='120' height='120' rx='28' fill='url(%23g)'/>      <circle cx='60' cy='60' r='24' fill='none' stroke='%23fff' stroke-width='11' stroke-dasharray='14 9'/>      <circle cx='60' cy='60' r='11' fill='%23e2e8f0'/>    </svg>" alt="الإعدادات" /></div></button>
+    </div>
+  </section>
+
+  <section class="screen" id="app-whatsapp">
+    <div class="app-header">
+      <button type="button" class="back-btn" data-home="1">الرئيسية</button>
+      <strong>واتساب</strong>
+      <button type="button" class="back-btn" id="btn-toggle-contacts">جهات الاتصال</button>
+    </div>
+    <div class="app-body">
+      <div class="call-box" id="wa-call-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong id="wa-call-title">مكالمة صوتية</strong>
+          <span id="wa-call-timer" style="font-size:12px; color:#86efac;">00:00</span>
+        </div>
+        <div class="row">
+          <button type="button" class="btn ghost sm" style="flex:1;" id="btn-wa-mute">كتم المايك</button>
+          <button type="button" class="btn red sm" style="flex:1;" id="btn-wa-hangup">إنهاء المكالمة</button>
+        </div>
+      </div>
+
+      <div class="card" id="wa-contacts-card" style="display:none;">
+        <strong>حفظ رقم واسم (يظهر فوراً في واتساب والمكالمات)</strong>
+        <input id="wa-contact-name" placeholder="اسم الشخص (مثال: أبو فهد)" />
+        <div class="row">
+          <input id="wa-contact-phone" type="tel" inputmode="numeric" placeholder="الرقم (مثال: 0501234567)" />
+          <button type="button" class="btn green" id="btn-save-contact">حفظ</button>
+        </div>
+        <div id="contacts-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+
+      <div class="card">
+        <input id="wa-search" class="wa-search" placeholder="ابحث في الدردشات بالاسم أو الرقم..." />
+        <div class="row">
+          <input id="wa-target-phone" type="tel" inputmode="numeric" placeholder="اكتب رقم الشخص لفتح شات أو الاتصال" />
+          <button type="button" class="btn green" id="btn-open-chat">فتح</button>
+          <button type="button" class="btn" id="btn-wa-call-input">📞 دق</button>
+        </div>
+        <div id="wa-chat-list" class="wa-list-wrap"></div>
+      </div>
+
+      <div class="card" style="flex:1; min-height:260px;">
+        <div class="wa-topbar">
+          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <div class="wa-avatar" id="wa-active-avatar" style="width:34px;height:34px;font-size:13px;">💬</div>
+            <div id="wa-active-title" style="font-weight:800; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">اختر رقماً أو احفظ جهة اتصال</div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn green sm" id="btn-wa-call-active" style="display:none;">📞</button>
+            <button type="button" class="btn ghost sm" id="btn-wa-video-fake" style="display:none;">📹</button>
+          </div>
+        </div>
+        <div id="wa-messages" class="wa-chat-surface"></div>
+        <div class="row">
+          <input id="wa-text" placeholder="اكتب رسالة..." />
+          <button type="button" class="btn ghost" id="wa-voice-btn" title="تسجيل صوت">🎤</button>
+          <button type="button" class="btn green" id="btn-send-wa">إرسال</button>
+        </div>
+        <div id="wa-voice-status" style="font-size:12px; color:#6ee7b7;"></div>
+      </div>
+
+      <div class="card">
+        <strong>سجل المكالمات</strong>
+        <div id="call-logs" style="display:flex; flex-direction:column; gap:6px; font-size:12px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="app-x">
+    <div class="app-header"><button type="button" class="back-btn" data-home="1">الرئيسية</button><strong>منصة X</strong><span></span></div>
+    <div class="app-body">
+      <div class="card">
+        <textarea id="x-text" rows="2" placeholder="اكتب تغريدة أو رسالة صوتية..."></textarea>
+        <div class="row">
+          <button type="button" class="btn ghost" id="x-voice-btn">🎤 صوت</button>
+          <button type="button" class="btn" style="flex:1;" id="btn-post-x">نشر</button>
+        </div>
+        <div id="x-voice-preview" style="font-size:12px; color:#6ee7b7;"></div>
+      </div>
+      <div id="x-feed" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="app-tiktok">
+    <div class="app-header">
+      <button type="button" class="back-btn" data-home="1">الرئيسية</button>
+      <strong>تيك توك</strong>
+      <button type="button" class="back-btn" id="btn-tt-toggle-create">+ نشر</button>
+    </div>
+    <div class="app-body" style="padding-bottom:8px;">
+      <div class="tt-top-tabs" id="tt-top-tabs">
+        <button type="button" class="tt-tab active" data-tt-feed="foryou">لك</button>
+        <button type="button" class="tt-tab" data-tt-feed="following">أتابعه</button>
+        <button type="button" class="tt-tab" data-tt-feed="community">المجتمع</button>
+              </div>
+
+      <div class="card" id="tt-create-card" style="display:none;">
+        <input id="tt-caption" placeholder="وصف قصير أو منشن (@)" />
+        <div class="row">
+          <input type="file" id="tt-media" accept="image/*,video/*" style="font-size:12px;" />
+          <button type="button" class="btn" style="background:#fe2c55;" id="btn-post-tt">نشر</button>
+        </div>
+        <div style="border-top:1px solid var(--glass-border); padding-top:8px; display:flex; flex-direction:column; gap:6px;">
+          <div class="row" style="justify-content:space-between;">
+            <strong style="font-size:13px;">مكتبة الأغاني</strong>
+            <span id="tt-selected-song" style="font-size:12px; color:#6ee7b7;">بدون أغنية</span>
+          </div>
+          <div class="chips" id="tt-cat-chips"></div>
+          <input id="tt-song-search" placeholder="ابحث باسم الأغنية..." />
+          <div id="tt-song-list" style="max-height:130px; overflow-y:auto; display:flex; flex-direction:column; gap:5px;"></div>
+        </div>
+      </div>
+
+      <div id="tt-view-feed" class="tt-shell">
+        <div id="tt-feed" style="display:flex; flex-direction:column; gap:12px;"></div>
+      </div>
+
+      <div id="tt-view-inbox" class="tt-shell" style="display:none;">
+        <div class="card"><strong>صندوق الوارد</strong><div id="tt-inbox-list" style="display:flex;flex-direction:column;gap:8px;font-size:13px;"></div></div>
+      </div>
+
+      <div id="tt-view-profile" class="tt-shell" style="display:none;">
+        <div class="tt-profile-banner">
+          <div class="tt-cover"></div>
+          <div class="tt-profile-main">
+            <div class="tt-pfp" id="tt-pfp-letter">A</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <div style="font-weight:900;font-size:16px;" id="tt-prof-name">لاعب مدينة القانون</div>
+                <div style="font-size:12px;color:#94a3b8;" id="tt-prof-handle">@player</div>
+              </div>
+              <button type="button" class="btn ghost sm" id="btn-tt-edit-bio">تعديل النبذة</button>
+            </div>
+            <div id="tt-prof-bio" style="font-size:12px;color:#e2e8f0;">حساب RP • مدينة القانون</div>
+            <div class="tt-stats">
+              <div><b id="tt-stat-following">0</b> أتابعه</div>
+              <div><b id="tt-stat-followers">0</b> متابعين</div>
+              <div><b id="tt-stat-likes">0</b> تسجيلات الإعجاب</div>
+            </div>
+          </div>
+        </div>
+        <div class="chips" id="tt-prof-tabs">
+          <button type="button" class="chip active" data-ptab="posts">منشوراتي</button>
+          <button type="button" class="chip" data-ptab="likes">الإعجابات</button>
+          <button type="button" class="chip" data-ptab="saved">المحفوظات</button>
+        </div>
+        <div id="tt-prof-grid" class="tt-grid-3"></div>
+      </div>
+
+      <div class="tt-subnav">
+        <button type="button" class="tt-subnav-btn active" data-ttnav="feed"><span>🏠</span><span>الصفحة الرئيسية</span></button>
+        <button type="button" class="tt-subnav-btn" data-ttnav="inbox"><span>💬</span><span>صندوق الوارد</span></button>
+        <button type="button" class="tt-subnav-btn" data-ttnav="profile"><span>👤</span><span>الملف الشخصي</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="app-camera">
+    <div class="app-header"><button type="button" class="back-btn" data-home="1">الرئيسية</button><strong>الكاميرا</strong><span></span></div>
+    <div class="app-body">
+      <div class="row">
+        <button type="button" class="btn green" style="flex:1;" id="btn-cam-start">تشغيل كاميرا الجوال</button>
+        <button type="button" class="btn ghost" id="btn-cam-switch">تبديل الكاميرا</button>
+      </div>
+      <div class="cam-stage"><video id="cam-preview" playsinline muted autoplay></video></div>
+      <div class="row">
+        <button type="button" class="btn green" style="flex:1;" id="btn-capture">التقاط صورة للمعرض</button>
+      </div>
+      <div class="card">
+        <strong>معرض كاميرا الجوال (تُستخدم لخلفيات الشاشة)</strong>
+        <div id="gallery-list" class="wall-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="app-radio">
+    <div class="app-header"><button type="button" class="back-btn" data-home="1">الرئيسية</button><strong>الراديو</strong><span></span></div>
+    <div class="app-body">
+      <div class="radio-shell">
+        <div class="radio-lcd">
+          <div style="font-size:12px;">RADIO • WALKIE-TALKIE</div>
+          <div class="radio-freq" id="radio-freq-txt">100.0</div>
+          <div id="radio-status-txt" style="font-size:12px; color:#a7f3d0;">غير متصل بالموجة</div>
+        </div>
+        <div class="row">
+          <input id="radio-freq-input" type="text" inputmode="decimal" placeholder="اكتب الموجة (مثال: 104.5)" />
+          <button type="button" class="btn green" id="btn-radio-join">دخول</button>
+        </div>
+        <button type="button" class="btn" id="radio-talk-btn" disabled>بدء الكلام</button>
+        <div class="row">
+          <button type="button" class="btn ghost" style="flex:1;" id="btn-freq-down">موجة -</button>
+          <button type="button" class="btn ghost" style="flex:1;" id="btn-freq-up">موجة +</button>
+          <button type="button" class="btn ghost" style="flex:1;" id="btn-radio-leave">خروج</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="app-settings">
+    <div class="app-header"><button type="button" class="back-btn" data-home="1">الرئيسية</button><strong>الإعدادات</strong><span></span></div>
+    <div class="app-body">
+      <div class="card">
+        <strong>حسابك</strong>
+        <input id="cfg-name" placeholder="اسم الشخصية" />
+        <input id="cfg-phone" type="tel" inputmode="numeric" placeholder="رقم الجوال" />
+        <button type="button" class="btn green" id="btn-save-profile">حفظ الحساب</button>
+      </div>
+
+      <div class="card">
+        <strong>خلفية الجوال (من معرض الكاميرا فقط)</strong>
+        <div style="font-size:12px; color:#94a3b8;">التقط صوراً من تطبيق الكاميرا ثم اختر إحداها كخلفية للشاشة.</div>
+        <div id="wallpaper-gallery" class="wall-grid"></div>
+        <button type="button" class="btn ghost sm" id="btn-reset-wallpaper">إزالة الخلفية (الافتراضية)</button>
+      </div>
+
+      <div class="card">
+        <strong>ربط الأونلاين (Supabase)</strong>
+        <div id="cloud-status" class="cloud-off">غير مربوط — يعمل محلياً فقط</div>
+        <input id="sb-url" placeholder="Supabase Project URL" />
+        <input id="sb-key" placeholder="Supabase anon public key" />
+        <input id="sb-room" placeholder="اسم الغرفة (مثال: lawcity_main)" />
+        <div class="row">
+          <button type="button" class="btn green" style="flex:1;" id="btn-save-cloud">حفظ وربط</button>
+          <button type="button" class="btn ghost" id="btn-sync-now">مزامنة</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <button type="button" class="home-bar" data-home="1" aria-label="الرئيسية"></button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'law_city_mobile_rp_v1';
+  var channel = null;
+  try { if (typeof BroadcastChannel !== 'undefined') channel = new BroadcastChannel('law_city_sync_v1'); } catch (_) {}
+
+  function byId(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
+  function normPhone(v) { return String(v || '').replace(/\D/g, ''); }
+  function toast(msg) {
+    var el = byId('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(window._t);
+    window._t = setTimeout(function () { el.classList.remove('show'); }, 2000);
+  }
+
+  function defaultState() {
+    return {
+      profile: { name: 'لاعب مدينة القانون', phone: '0500000000' },
+      cloud: { url: '', key: '', room: 'lawcity_main' },
+      contacts: {},
+      wallpaper: '',
+      badges: { wa: 0, x: 0, tt: 0 },
+      chats: {},
+      tweets: [],
+      tiktoks: [],
+      callLogs: [],
+      gallery: []
+    };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      var base = defaultState();
+      if (!raw) return base;
+      var p = JSON.parse(raw);
+      return {
+        profile: Object.assign({}, base.profile, p.profile || {}),
+        cloud: Object.assign({}, base.cloud, p.cloud || {}),
+        contacts: p.contacts && typeof p.contacts === 'object' ? p.contacts : {},
+        wallpaper: p.wallpaper || '',
+        badges: Object.assign({}, base.badges, p.badges || {}),
+        chats: p.chats && typeof p.chats === 'object' ? p.chats : {},
+        tweets: Array.isArray(p.tweets) ? p.tweets : [],
+        tiktoks: Array.isArray(p.tiktoks) ? p.tiktoks : [],
+        callLogs: Array.isArray(p.callLogs) ? p.callLogs : [],
+        gallery: Array.isArray(p.gallery) ? p.gallery : []
+      };
+    } catch (_) { return defaultState(); }
+  }
+
+  var state = loadState();
+  var activeApp = 'lock';
+  var activeChatId = null;
+
+  function applyWallpaper() {
+    var shell = byId('phone-shell');
+    if (!shell) return;
+    if (state.wallpaper) {
+      shell.style.backgroundImage = 'url("' + state.wallpaper + '")';
+    } else {
+      shell.style.backgroundImage = '';
+    }
+  }
+
+  function hasCloud() { return !!(state.cloud && state.cloud.url && state.cloud.key); }
+  function updateCloudUI() {
+    var el = byId('cloud-status');
+    if (!el) return;
+    if (hasCloud()) {
+      el.className = 'cloud-ok';
+      el.textContent = 'متصل بالأونلاين • غرفة: ' + (state.cloud.room || 'lawcity_main');
+    } else {
+      el.className = 'cloud-off';
+      el.textContent = 'غير مربوط — يعمل محلياً فقط';
+    }
+  }
+
+  function pushCloud() {
+    if (!hasCloud()) return;
+    var baseUrl = state.cloud.url.replace(/\/$/, '');
+    var room = state.cloud.room || 'lawcity_main';
+    fetch(baseUrl + '/rest/v1/law_city_sync?on_conflict=room,phone', {
+      method: 'POST',
+      headers: {
+        'apikey': state.cloud.key,
+        'Authorization': 'Bearer ' + state.cloud.key,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify({
+        room: room,
+        phone: normPhone(state.profile.phone),
+        data: {
+          contacts: state.contacts,
+          chats: state.chats,
+          tweets: state.tweets,
+          tiktoks: state.tiktoks,
+          updated_at: Date.now()
+        }
+      })
+    }).catch(function () {});
+  }
+
+  function pullCloud() {
+    if (!hasCloud()) return;
+    var baseUrl = state.cloud.url.replace(/\/$/, '');
+    var room = encodeURIComponent(state.cloud.room || 'lawcity_main');
+    fetch(baseUrl + '/rest/v1/law_city_sync?room=eq.' + room + '&select=phone,data', {
+      headers: { 'apikey': state.cloud.key, 'Authorization': 'Bearer ' + state.cloud.key }
+    })
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (rows) {
+      if (!Array.isArray(rows)) return;
+      var me = normPhone(state.profile.phone);
+      var changed = false;
+      rows.forEach(function (row) {
+        var d = row && row.data;
+        if (!d) return;
+        if (d.chats) {
+          Object.keys(d.chats).forEach(function (cid) {
+            var rc = d.chats[cid];
+            if (!rc || !Array.isArray(rc.members) || rc.members.indexOf(me) === -1) return;
+            if (!state.chats[cid]) { state.chats[cid] = rc; changed = true; }
+            else {
+              var local = state.chats[cid].messages || [];
+              var seen = {};
+              local.forEach(function (m) { seen[(m.at || '') + '|' + (m.sender || '') + '|' + (m.text || '')] = true; });
+              (rc.messages || []).forEach(function (m) {
+                var k = (m.at || '') + '|' + (m.sender || '') + '|' + (m.text || '');
+                if (!seen[k]) { local.push(m); seen[k] = true; changed = true; }
+              });
+              state.chats[cid].messages = local;
+            }
+          });
+        }
+        if (Array.isArray(d.tweets)) {
+          var seenTw = {};
+          state.tweets.forEach(function (t) { seenTw[t.id] = true; });
+          d.tweets.forEach(function (t) { if (t && t.id && !seenTw[t.id]) { state.tweets.push(t); seenTw[t.id] = true; changed = true; } });
+        }
+        if (Array.isArray(d.tiktoks)) {
+          var seenTt = {};
+          state.tiktoks.forEach(function (t) { seenTt[t.id] = true; });
+          d.tiktoks.forEach(function (t) { if (t && t.id && !seenTt[t.id]) { state.tiktoks.unshift(t); seenTt[t.id] = true; changed = true; } });
+        }
+      });
+      if (changed) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+        if (activeApp === 'whatsapp') renderWhatsApp();
+        if (activeApp === 'x') renderX();
+        if (activeApp === 'tiktok') renderTikTok();
+      }
+    }).catch(function () {});
+  }
+  setInterval(pullCloud, 4000);
+
+  function saveState(sync) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    renderHomeMeta();
+    applyWallpaper();
+    if (sync !== false) {
+      if (channel) { try { channel.postMessage({ type: 'state', state: state }); } catch (_) {} }
+      pushCloud();
+    }
+  }
+
+  function getContactName(phone) {
+    var p = normPhone(phone);
+    if (!p) return 'غير معروف';
+    if (p === normPhone(state.profile.phone)) return state.profile.name + ' (أنت)';
+    return state.contacts[p] || p;
+  }
+
+  function renderHomeMeta() {
+    if (byId('home-name')) byId('home-name').textContent = state.profile.name;
+    if (byId('home-phone')) byId('home-phone').textContent = state.profile.phone;
+    ['wa', 'x', 'tt'].forEach(function (k) {
+      var el = byId('badge-' + k);
+      if (!el) return;
+      el.textContent = state.badges[k] || 0;
+      el.classList.toggle('show', (state.badges[k] || 0) > 0);
+    });
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('active'); });
+    var el = byId(id);
+    if (el) el.classList.add('active');
+  }
+
+  function openApp(name) {
+    activeApp = name;
+    if (name === 'whatsapp') state.badges.wa = 0;
+    if (name === 'x') state.badges.x = 0;
+    if (name === 'tiktok') state.badges.tt = 0;
+    saveState(false);
+
+    if (name === 'home') showScreen('screen-home');
+    else showScreen('app-' + name);
+
+    if (name === 'whatsapp') { renderContacts(); renderWhatsApp(); renderCallLogs(); }
+    if (name === 'x') renderX();
+    if (name === 'tiktok') { renderCatChips(); renderSongLibrary(); renderTikTok(); }
+    if (name === 'camera') renderGallery();
+    if (name === 'settings') {
+      byId('cfg-name').value = state.profile.name;
+      byId('cfg-phone').value = state.profile.phone;
+      byId('sb-url').value = state.cloud.url || '';
+      byId('sb-key').value = state.cloud.key || '';
+      byId('sb-room').value = state.cloud.room || 'lawcity_main';
+      updateCloudUI();
+      renderWallpaperGallery();
+    }
+  }
+
+  function bindTap(el, fn) {
+    if (!el) return;
+    var fired = false;
+    el.addEventListener('touchend', function (e) {
+      fired = true; e.preventDefault(); fn();
+      setTimeout(function () { fired = false; }, 350);
+    }, { passive: false });
+    el.addEventListener('click', function (e) {
+      if (fired) return; e.preventDefault(); fn();
+    });
+  }
+
+  bindTap(byId('btn-unlock'), function () { openApp('home'); });
+  document.querySelectorAll('[data-app]').forEach(function (b) {
+    bindTap(b, function () { openApp(b.getAttribute('data-app')); });
+  });
+  document.querySelectorAll('[data-home]').forEach(function (b) {
+    bindTap(b, function () { openApp('home'); });
+  });
+
+  // Contacts & WhatsApp calling
+  bindTap(byId('btn-toggle-contacts'), function () {
+    var c = byId('wa-contacts-card');
+    c.style.display = c.style.display === 'none' ? 'flex' : 'none';
+    renderContacts();
+  });
+
+  function saveContact(name, phone) {
+    var p = normPhone(phone);
+    var n = (name || '').trim();
+    if (p.length < 7) return toast('اكتب رقم صحيح');
+    if (!n) n = p;
+    state.contacts[p] = n;
+    saveState();
+    renderContacts();
+    renderWhatsApp();
+    renderCallLogs();
+    toast('تم حفظ ' + n);
+  }
+
+  bindTap(byId('btn-save-contact'), function () {
+    saveContact(byId('wa-contact-name').value, byId('wa-contact-phone').value);
+    byId('wa-contact-name').value = '';
+    byId('wa-contact-phone').value = '';
+  });
+
+  function renderContacts() {
+    var box = byId('contacts-list');
+    if (!box) return;
+    var keys = Object.keys(state.contacts || {});
+    if (!keys.length) {
+      box.innerHTML = '<div style="font-size:12px;color:#94a3b8;">احفظ رقم واسم أي شخص ليظهر في واتساب والمكالمات.</div>';
+      return;
+    }
+    box.innerHTML = '';
+    keys.forEach(function (p) {
+      var row = document.createElement('div');
+      row.className = 'contact-row';
+      row.innerHTML = '<div><b>' + esc(state.contacts[p]) + '</b> <span class="pill-tag" dir="ltr">' + esc(p) + '</span></div>';
+      var act = document.createElement('div');
+      act.className = 'row';
+      var chatB = document.createElement('button');
+      chatB.type = 'button'; chatB.className = 'btn green sm'; chatB.textContent = 'شات';
+      chatB.onclick = function () { openDirectChat(p); };
+      var callB = document.createElement('button');
+      callB.type = 'button'; callB.className = 'btn sm'; callB.textContent = '📞';
+      callB.onclick = function () { startWaCall(p); };
+      var delB = document.createElement('button');
+      delB.type = 'button'; delB.className = 'btn red sm'; delB.textContent = 'حذف';
+      delB.onclick = function () { delete state.contacts[p]; saveState(); renderContacts(); renderWhatsApp(); };
+      act.appendChild(chatB); act.appendChild(callB); act.appendChild(delB);
+      row.appendChild(act);
+      box.appendChild(row);
+    });
+  }
+
+  var callTimerId = null;
+  var callSeconds = 0;
+  var callMuted = false;
+  var callStream = null;
+
+  function startWaCall(phone) {
+    var p = normPhone(phone);
+    if (p.length < 7) return toast('اكتب رقم صحيح للاتصال');
+    var name = getContactName(p);
+    byId('wa-call-box').classList.add('active');
+    byId('wa-call-title').textContent = '📞 متصل بـ ' + name + ' (' + p + ')';
+    callSeconds = 0;
+    clearInterval(callTimerId);
+    callTimerId = setInterval(function () {
+      callSeconds++;
+      var m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+      var s = String(callSeconds % 60).padStart(2, '0');
+      byId('wa-call-timer').textContent = m + ':' + s;
+    }, 1000);
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ audio: true, video: false })
+        .then(function (st) { callStream = st; })
+        .catch(function () {});
+    }
+    state.callLogs.unshift({ phone: p, name: name, at: new Date().toLocaleTimeString('ar-SA') });
+    saveState();
+    renderCallLogs();
+  }
+
+  bindTap(byId('btn-wa-mute'), function () {
+    callMuted = !callMuted;
+    if (callStream) callStream.getAudioTracks().forEach(function (t) { t.enabled = !callMuted; });
+    byId('btn-wa-mute').textContent = callMuted ? 'فك الكتم' : 'كتم المايك';
+  });
+  bindTap(byId('btn-wa-hangup'), function () {
+    clearInterval(callTimerId);
+    if (callStream) callStream.getTracks().forEach(function (t) { t.stop(); });
+    callStream = null;
+    byId('wa-call-box').classList.remove('active');
+    toast('تم إنهاء المكالمة');
+  });
+
+  function renderCallLogs() {
+    var box = byId('call-logs');
+    if (!box) return;
+    box.innerHTML = state.callLogs.slice(0, 8).map(function (l) {
+      return '<div><b>' + esc(getContactName(l.phone)) + '</b> <span dir="ltr">(' + esc(l.phone) + ')</span> • ' + esc(l.at) + '</div>';
+    }).join('') || 'لا توجد مكالمات';
+  }
+
+  function openDirectChat(phone) {
+    var p = normPhone(phone);
+    if (p.length < 7) return toast('اكتب الرقم فقط');
+    var me = normPhone(state.profile.phone);
+    var cid = [me, p].sort().join('_');
+    if (!state.chats[cid]) {
+      state.chats[cid] = { id: cid, type: 'direct', name: p, members: [me, p], messages: [] };
+    }
+    activeChatId = cid;
+    saveState();
+    renderWhatsApp();
+  }
+
+  bindTap(byId('btn-open-chat'), function () { openDirectChat(byId('wa-target-phone').value); });
+  bindTap(byId('btn-wa-call-input'), function () { startWaCall(byId('wa-target-phone').value); });
+  if (byId('wa-search')) {
+    byId('wa-search').addEventListener('input', renderWhatsApp);
+  }
+  bindTap(byId('btn-wa-video-fake'), function () { toast('مكالمة الفيديو غير متاحة في هذه النسخة'); });
+  bindTap(byId('btn-wa-call-active'), function () {
+    var chat = state.chats[activeChatId];
+    if (chat) startWaCall(chat.name);
+  });
+
+  // Voice recording (WA & X)
+  var pendingWaAudio = null;
+  var pendingXAudio = null;
+  var recorder = null;
+  var recTarget = null;
+  var recChunks = [];
+  var recStart = 0;
+
+  function toggleVoice(target) {
+    if (recorder && recorder.state === 'recording') {
+      recorder.stop();
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+      return toast('المتصفح لا يدعم تسجيل الصوت');
+    }
+    navigator.mediaDevices.getUserMedia({ audio: true, video: false }).then(function (stream) {
+      recChunks = [];
+      recStart = Date.now();
+      recTarget = target;
+      recorder = new MediaRecorder(stream);
+      recorder.ondataavailable = function (e) { if (e.data && e.data.size > 0) recChunks.push(e.data); };
+      recorder.onstop = function () {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        var dur = Math.max(1, Math.round((Date.now() - recStart) / 1000));
+        var blob = new Blob(recChunks, { type: recorder.mimeType || 'audio/webm' });
+        var reader = new FileReader();
+        reader.onload = function () {
+          var payload = { dataUrl: reader.result, duration: dur };
+          if (recTarget === 'wa') {
+            pendingWaAudio = payload;
+            byId('wa-voice-status').textContent = 'تسجيل جاهز (' + dur + 'ث)';
+            byId('wa-voice-btn').classList.remove('active');
+          } else {
+            pendingXAudio = payload;
+            byId('x-voice-preview').textContent = 'تسجيل جاهز (' + dur + 'ث)';
+            byId('x-voice-btn').classList.remove('active');
+          }
+        };
+        reader.readAsDataURL(blob);
+        recorder = null;
+      };
+      recorder.start();
+      if (target === 'wa') {
+        byId('wa-voice-btn').classList.add('active');
+        byId('wa-voice-status').innerHTML = '<span class="rec-live">جاري التسجيل... اضغط 🎤 للإيقاف</span>';
+      } else {
+        byId('x-voice-btn').classList.add('active');
+        byId('x-voice-preview').innerHTML = '<span class="rec-live">جاري التسجيل... اضغط 🎤 صوت للإيقاف</span>';
+      }
+    }).catch(function () { toast('اسمح بإذن الميكروفون'); });
+  }
+
+  bindTap(byId('wa-voice-btn'), function () { toggleVoice('wa'); });
+  bindTap(byId('x-voice-btn'), function () { toggleVoice('x'); });
+
+  function fmtMsgTime(ts) {
+    if (!ts) return '';
+    try { return new Date(ts).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; }
+  }
+  function fmtDayLabel(ts) {
+    if (!ts) return 'اليوم';
+    var d = new Date(ts);
+    var now = new Date();
+    var diffDays = Math.floor((now.setHours(0,0,0,0) - new Date(d).setHours(0,0,0,0)) / 86400000);
+    if (diffDays <= 0) return 'اليوم';
+    if (diffDays === 1) return 'أمس';
+    return d.toLocaleDateString('ar-SA', { day: 'numeric', month: 'short' });
+  }
+  function renderWhatsApp() {
+    var me = normPhone(state.profile.phone);
+    var q = ((byId('wa-search') && byId('wa-search').value) || '').trim().toLowerCase();
+    var listEl = byId('wa-chat-list');
+    listEl.innerHTML = '';
+    var cids = Object.keys(state.chats || {}).filter(function (cid) {
+      var c = state.chats[cid];
+      if (!c || c.members.indexOf(me) === -1) return false;
+      var label = (getContactName(c.name) + ' ' + (c.name || '')).toLowerCase();
+      return !q || label.indexOf(q) !== -1;
+    });
+    cids.sort(function (a, b) {
+      var la = (state.chats[a].messages || []).slice(-1)[0];
+      var lb = (state.chats[b].messages || []).slice(-1)[0];
+      return ((lb && lb.at) || 0) - ((la && la.at) || 0);
+    });
+    if (!cids.length) {
+      listEl.innerHTML = '<div style="font-size:12px;color:#94a3b8;padding:4px;">لا توجد دردشات مطابقة.</div>';
+    } else {
+      cids.forEach(function (cid) {
+        var c = state.chats[cid];
+        var name = getContactName(c.name);
+        var msgs = c.messages || [];
+        var last = msgs[msgs.length - 1];
+        var unread = c.unread || 0;
+        var preview = last ? (last.text || (last.audio ? '🎤 رسالة صوتية' : '')) : 'ابدأ المحادثة';
+        var row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'wa-row' + (cid === activeChatId ? ' active' : '');
+        row.innerHTML =
+          '<div class="wa-avatar">' + esc(name.slice(0, 1)) + '</div>' +
+          '<div class="wa-row-main">' +
+            '<div class="wa-row-top"><span class="wa-row-name">' + esc(name) + '</span><span class="wa-row-time">' + esc(last ? fmtMsgTime(last.at) : '') + '</span></div>' +
+            '<div class="wa-row-sub"><span class="wa-row-preview">' + esc(preview) + '</span>' + (unread > 0 ? '<span class="wa-unread">' + unread + '</span>' : '') + '</div>' +
+          '</div>';
+        row.onclick = function () {
+          activeChatId = cid;
+          state.chats[cid].unread = 0;
+          saveState(false);
+          renderWhatsApp();
+        };
+        listEl.appendChild(row);
+      });
+    }
+    var chat = state.chats[activeChatId];
+    var callBtn = byId('btn-wa-call-active');
+    var vidBtn = byId('btn-wa-video-fake');
+    if (chat) {
+      var cname = getContactName(chat.name);
+      byId('wa-active-avatar').textContent = cname.slice(0, 1);
+      byId('wa-active-title').textContent = cname + ' • ' + chat.name;
+      callBtn.style.display = 'inline-block';
+      vidBtn.style.display = 'inline-block';
+    } else {
+      byId('wa-active-avatar').textContent = '💬';
+      byId('wa-active-title').textContent = 'اختر رقماً أو احفظ جهة اتصال';
+      callBtn.style.display = 'none';
+      vidBtn.style.display = 'none';
+    }
+    var msgs = chat ? (chat.messages || []) : [];
+    var lastDay = '';
+    var htmlMsgs = [];
+    msgs.forEach(function (m) {
+      var day = fmtDayLabel(m.at);
+      if (day !== lastDay) {
+        lastDay = day;
+        htmlMsgs.push('<div class="wa-day-sep">' + esc(day) + '</div>');
+      }
+      var isMe = m.sender === me;
+      var audio = (m.audio && m.audio.dataUrl)
+        ? '<div class="voice-player"><audio controls preload="metadata" src="' + m.audio.dataUrl + '" style="width:100%;height:30px;"></audio></div>'
+        : '';
+      var checks = isMe ? '<span class="wa-checks">✓✓</span>' : '';
+      htmlMsgs.push(
+        '<div class="wa-bubble ' + (isMe ? 'me' : 'them') + '">' +
+          (m.text ? '<div>' + esc(m.text) + '</div>' : '') +
+          audio +
+          '<div class="wa-meta"><span>' + esc(fmtMsgTime(m.at)) + '</span>' + checks + '</div>' +
+        '</div>'
+      );
+    });
+    byId('wa-messages').innerHTML = htmlMsgs.join('');
+    byId('wa-messages').scrollTop = byId('wa-messages').scrollHeight;
+  }
+
+  bindTap(byId('btn-send-wa'), function () {
+    if (!activeChatId) return toast('اختر محادثة');
+    var txt = byId('wa-text').value.trim();
+    if (!txt && !pendingWaAudio) return toast('اكتب رسالة أو سجل صوت');
+    state.chats[activeChatId].messages.push({
+      sender: normPhone(state.profile.phone),
+      text: txt,
+      audio: pendingWaAudio || null,
+      at: Date.now()
+    });
+    pendingWaAudio = null;
+    byId('wa-voice-status').textContent = '';
+    byId('wa-text').value = '';
+    saveState();
+    renderWhatsApp();
+  });
+
+  // X
+  function renderX() {
+    var me = normPhone(state.profile.phone);
+    var feed = byId('x-feed');
+    feed.innerHTML = '';
+    if (!state.tweets.length) { feed.innerHTML = '<div class="card">لا توجد تغريدات بعد</div>'; return; }
+    state.tweets.slice().reverse().forEach(function (t) {
+      var card = document.createElement('div');
+      card.className = 'card';
+      var audio = (t.audio && t.audio.dataUrl)
+        ? '<div class="voice-player"><audio controls preload="metadata" src="' + t.audio.dataUrl + '" style="width:100%;height:30px;"></audio></div>'
+        : '';
+      card.innerHTML = '<strong>' + esc(t.author) + '</strong>' + (t.text ? '<div>' + esc(t.text) + '</div>' : '') + audio;
+      var like = document.createElement('button');
+      like.type = 'button'; like.className = 'btn ghost sm';
+      like.textContent = '❤️ ' + (t.likes ? t.likes.length : 0);
+      like.onclick = function () {
+        t.likes = t.likes || [];
+        var i = t.likes.indexOf(me);
+        if (i >= 0) t.likes.splice(i, 1); else t.likes.push(me);
+        saveState(); renderX();
+      };
+      card.appendChild(like);
+      feed.appendChild(card);
+    });
+  }
+
+  bindTap(byId('btn-post-x'), function () {
+    var txt = byId('x-text').value.trim();
+    if (!txt && !pendingXAudio) return toast('اكتب تغريدة أو سجل صوت');
+    state.tweets.push({ id: 'tw_' + Date.now(), author: state.profile.name, text: txt, audio: pendingXAudio || null, likes: [], at: Date.now() });
+    pendingXAudio = null;
+    byId('x-voice-preview').textContent = '';
+    byId('x-text').value = '';
+    saveState(); renderX();
+  });
+
+  // TikTok (upgraded profile + for-you feed + likes/comments/saves/reposts/pin/inbox)
+  var CATS = ['الكل', 'تهامي', 'عربي', 'راب', 'خليجي'];
+  var activeCat = 'الكل';
+  var selectedSong = null;
+  var ttTab = 'foryou';
+  var ttNav = 'feed';
+  var ttProfTab = 'posts';
+  var ttFollowing = {};
+  var ttSaved = {};
+  var ttBio = 'حساب RP • مدينة القانون';
+  var ttInbox = [];
+  var SONGS = [
+    { id: 's1', title: 'رجال الساحل', cat: 'تهامي' },
+    { id: 's2', title: 'ليل جازان', cat: 'تهامي' },
+    { id: 's3', title: 'نبض المدينة', cat: 'عربي' },
+    { id: 's4', title: 'فزعة حيّنا', cat: 'راب' },
+    { id: 's5', title: 'عودة الرياض', cat: 'خليجي' }
+  ];
+  function ensureTtMeta(m) {
+    m.likes = Array.isArray(m.likes) ? m.likes : [];
+    m.comments = Array.isArray(m.comments) ? m.comments : [];
+    m.reposts = m.reposts || 0;
+    m.views = m.views || (120 + (String(m.id || '').length * 37));
+    m.pinned = !!m.pinned;
+    m.channel = m.channel || 'foryou';
+    m.authorPhone = m.authorPhone || normPhone(state.profile.phone);
+  }
+  function renderCatChips() {
+    var box = byId('tt-cat-chips'); if (!box) return; box.innerHTML = '';
+    CATS.forEach(function (c) {
+      var b = document.createElement('button'); b.type = 'button';
+      b.className = 'chip' + (activeCat === c ? ' active' : ''); b.textContent = c;
+      b.onclick = function () { activeCat = c; renderCatChips(); renderSongLibrary(); };
+      box.appendChild(b);
+    });
+  }
+  function renderSongLibrary() {
+    var box = byId('tt-song-list'); if (!box) return;
+    var q = ((byId('tt-song-search') && byId('tt-song-search').value) || '').trim().toLowerCase();
+    box.innerHTML = '';
+    SONGS.filter(function (s) { return (activeCat === 'الكل' || s.cat === activeCat) && (!q || s.title.toLowerCase().indexOf(q) !== -1); }).forEach(function (s) {
+      var item = document.createElement('div'); item.className = 'sound-item';
+      item.innerHTML = '<div><b>' + esc(s.title) + '</b> <span style="color:#94a3b8;">(' + esc(s.cat) + ')</span></div>';
+      var pick = document.createElement('button'); pick.type = 'button'; pick.className = 'btn sm'; pick.textContent = 'اختيار';
+      pick.onclick = function () { selectedSong = s; byId('tt-selected-song').textContent = '🎵 ' + s.title; };
+      item.appendChild(pick); box.appendChild(item);
+    });
+  }
+  function fileToUrl(f) { return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.readAsDataURL(f); }); }
+
+  bindTap(byId('btn-tt-toggle-create'), function () {
+    var card = byId('tt-create-card');
+    if (!card) return;
+    card.style.display = card.style.display === 'none' ? 'flex' : 'none';
+  });
+
+  document.querySelectorAll('[data-tt-feed]').forEach(function (btn) {
+    bindTap(btn, function () {
+      ttTab = btn.getAttribute('data-tt-feed');
+      document.querySelectorAll('[data-tt-feed]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      ttNav = 'feed';
+      switchTtNav();
+      renderTikTok();
+    });
+  });
+
+  document.querySelectorAll('[data-ttnav]').forEach(function (btn) {
+    bindTap(btn, function () {
+      ttNav = btn.getAttribute('data-ttnav');
+      switchTtNav();
+    });
+  });
+
+  function switchTtNav() {
+    document.querySelectorAll('[data-ttnav]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-ttnav') === ttNav);
+    });
+    byId('tt-view-feed').style.display = ttNav === 'feed' ? 'flex' : 'none';
+    byId('tt-view-inbox').style.display = ttNav === 'inbox' ? 'flex' : 'none';
+    byId('tt-view-profile').style.display = ttNav === 'profile' ? 'flex' : 'none';
+    if (ttNav === 'inbox') renderTtInbox();
+    if (ttNav === 'profile') renderTtProfile();
+  }
+
+  bindTap(byId('btn-post-tt'), function () {
+    var cap = byId('tt-caption').value.trim() || (selectedSong ? selectedSong.title : 'مقطع');
+    var file = byId('tt-media').files[0];
+    var done = function (url, type) {
+      var item = {
+        id: 'tt_' + Date.now(),
+        author: state.profile.name,
+        authorPhone: normPhone(state.profile.phone),
+        caption: cap,
+        song: selectedSong,
+        url: url || '',
+        mediaType: type || '',
+        likes: [],
+        comments: [],
+        reposts: 0,
+        views: 1,
+        pinned: false,
+        channel: (ttTab === 'community' ? 'community' : 'foryou')
+      };
+      state.tiktoks.unshift(item);
+      ttInbox.unshift({ text: 'تم نشر مقطعك: ' + cap, at: new Date().toLocaleTimeString('ar-SA') });
+      byId('tt-caption').value = ''; byId('tt-media').value = '';
+      byId('tt-create-card').style.display = 'none';
+      saveState(); renderTikTok(); renderTtProfile(); toast('تم النشر في تيك توك');
+    };
+    if (file) fileToUrl(file).then(function (u) { done(u, file.type.indexOf('video') === 0 ? 'video' : 'image'); });
+    else done('', '');
+  });
+
+  function renderTtInbox() {
+    var box = byId('tt-inbox-list');
+    if (!box) return;
+    if (!ttInbox.length) {
+      box.innerHTML = '<div style="color:#94a3b8;">لا توجد إشعارات أو رسائل واردة بعد.</div>';
+      return;
+    }
+    box.innerHTML = ttInbox.slice(0, 15).map(function (n) {
+      return '<div class="contact-row"><span>' + esc(n.text) + '</span><span style="font-size:11px;color:#94a3b8;">' + esc(n.at) + '</span></div>';
+    }).join('');
+  }
+
+  function renderTtProfile() {
+    var me = normPhone(state.profile.phone);
+    var name = state.profile.name || 'لاعب مدينة القانون';
+    byId('tt-pfp-letter').textContent = name.slice(0, 1) || 'A';
+    byId('tt-prof-name').textContent = name;
+    byId('tt-prof-handle').textContent = '@' + (me || 'player');
+    byId('tt-prof-bio').textContent = ttBio;
+    var myPosts = state.tiktoks.filter(function (m) { ensureTtMeta(m); return m.authorPhone === me || m.author === name; });
+    var totalLikes = myPosts.reduce(function (acc, m) { return acc + (m.likes ? m.likes.length : 0); }, 0);
+    byId('tt-stat-following').textContent = Object.keys(ttFollowing).filter(function (k) { return ttFollowing[k]; }).length;
+    byId('tt-stat-followers').textContent = Math.max(12, myPosts.length * 4);
+    byId('tt-stat-likes').textContent = totalLikes;
+
+    var list = myPosts;
+    if (ttProfTab === 'likes') list = state.tiktoks.filter(function (m) { ensureTtMeta(m); return m.likes.indexOf(me) !== -1; });
+    if (ttProfTab === 'saved') list = state.tiktoks.filter(function (m) { ensureTtMeta(m); return !!ttSaved[m.id]; });
+
+    var grid = byId('tt-prof-grid');
+    if (!grid) return;
+    if (!list.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;font-size:12px;color:#94a3b8;padding:8px;">لا توجد عناصر في هذا التبويب.</div>';
+      return;
+    }
+    grid.innerHTML = '';
+    list.forEach(function (m) {
+      var cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'tt-grid-cell';
+      var media = m.url
+        ? (m.mediaType === 'video' ? '<video src="' + m.url + '" muted playsinline></video>' : '<img src="' + m.url + '" />')
+        : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:6px;font-size:11px;color:#cbd5e1;">' + esc(m.caption) + '</div>';
+      cell.innerHTML = media +
+        (m.pinned ? '<span class="tt-pin-tag">مثبت</span>' : '') +
+        '<span class="tt-views-tag">▶ ' + m.views + '</span>';
+      cell.onclick = function () {
+        ttNav = 'feed';
+        switchTtNav();
+        renderTikTok();
+      };
+      grid.appendChild(cell);
+    });
+  }
+
+  document.querySelectorAll('[data-ptab]').forEach(function (btn) {
+    bindTap(btn, function () {
+      ttProfTab = btn.getAttribute('data-ptab');
+      document.querySelectorAll('[data-ptab]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      renderTtProfile();
+    });
+  });
+
+  bindTap(byId('btn-tt-edit-bio'), function () {
+    var next = prompt('اكتب نبذة الملف الشخصي:', ttBio);
+    if (next !== null && next.trim()) {
+      ttBio = next.trim();
+      renderTtProfile();
+      toast('تم تحديث النبذة');
+    }
+  });
+
+  function renderTikTok() {
+    var feed = byId('tt-feed'); if (!feed) return;
+    var me = normPhone(state.profile.phone);
+    feed.innerHTML = '';
+    var items = state.tiktoks.slice();
+    items.forEach(ensureTtMeta);
+    items.sort(function (a, b) { return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0); });
+    if (ttTab === 'following') {
+      items = items.filter(function (m) { return !!ttFollowing[m.authorPhone || m.author]; });
+    } else if (ttTab === 'community') {
+      items = items.filter(function (m) { return m.channel === 'community' || items.length > 0; });
+    if (!items.length) {
+      feed.innerHTML = '<div class="card" style="text-align:center;">لا توجد مقاطع في هذا القسم بعد — اضغط (+ نشر) لإضافة مقطع</div>';
+      return;
+    }
+    items.forEach(function (m) {
+      m.views = (m.views || 1) + 1;
+      var card = document.createElement('div');
+      card.className = 'tt-feed-card';
+      var media = m.url
+        ? (m.mediaType === 'video'
+            ? '<video src="' + m.url + '" controls playsinline loop class="tt-media-bg"></video>'
+            : '<img src="' + m.url + '" class="tt-media-bg" />')
+        : '<div class="tt-media-bg" style="display:flex;align-items:center;justify-content:center;padding:18px;font-size:18px;font-weight:800;color:#cbd5e1;">' + esc(m.caption) + '</div>';
+      var isLiked = m.likes.indexOf(me) !== -1;
+      var isSaved = !!ttSaved[m.id];
+      var authorKey = m.authorPhone || m.author;
+      var isFollowing = !!ttFollowing[authorKey];
+
+      card.innerHTML = media + '<div class="tt-overlay-grad"></div>';
+
+      var side = document.createElement('div');
+      side.className = 'tt-side-actions';
+
+      var likeBtn = document.createElement('button');
+      likeBtn.type = 'button'; likeBtn.className = 'tt-act-btn' + (isLiked ? ' liked' : ''); likeBtn.textContent = '❤';
+      var likeCnt = document.createElement('div'); likeCnt.className = 'tt-act-count'; likeCnt.textContent = m.likes.length;
+      likeBtn.onclick = function () {
+        var i = m.likes.indexOf(me);
+        if (i >= 0) m.likes.splice(i, 1); else { m.likes.push(me); ttInbox.unshift({ text: 'أعجبت بمقطع ' + m.author, at: new Date().toLocaleTimeString('ar-SA') }); }
+        saveState(); renderTikTok(); renderTtProfile();
+      };
+
+      var cmtBtn = document.createElement('button');
+      cmtBtn.type = 'button'; cmtBtn.className = 'tt-act-btn'; cmtBtn.textContent = '💬';
+      var cmtCnt = document.createElement('div'); cmtCnt.className = 'tt-act-count'; cmtCnt.textContent = m.comments.length;
+
+      var saveBtn = document.createElement('button');
+      saveBtn.type = 'button'; saveBtn.className = 'tt-act-btn' + (isSaved ? ' saved' : ''); saveBtn.textContent = '🔖';
+      var saveCnt = document.createElement('div'); saveCnt.className = 'tt-act-count'; saveCnt.textContent = isSaved ? 'محفوظ' : 'حفظ';
+      saveBtn.onclick = function () {
+        ttSaved[m.id] = !ttSaved[m.id];
+        renderTikTok(); renderTtProfile();
+      };
+
+      var repBtn = document.createElement('button');
+      repBtn.type = 'button'; repBtn.className = 'tt-act-btn'; repBtn.textContent = '🔁';
+      var repCnt = document.createElement('div'); repCnt.className = 'tt-act-count'; repCnt.textContent = m.reposts;
+      repBtn.onclick = function () {
+        m.reposts = (m.reposts || 0) + 1;
+        ttInbox.unshift({ text: 'أعدت نشر مقطع ' + m.author, at: new Date().toLocaleTimeString('ar-SA') });
+        saveState(); renderTikTok(); toast('تمت إعادة النشر');
+      };
+
+      var pinBtn = document.createElement('button');
+      pinBtn.type = 'button'; pinBtn.className = 'tt-act-btn'; pinBtn.textContent = '📌';
+      pinBtn.onclick = function () {
+        m.pinned = !m.pinned;
+        saveState(); renderTikTok(); renderTtProfile(); toast(m.pinned ? 'تم تثبيت المقطع' : 'تم إلغاء التثبيت');
+      };
+
+      side.appendChild(likeBtn); side.appendChild(likeCnt);
+      side.appendChild(cmtBtn); side.appendChild(cmtCnt);
+      side.appendChild(saveBtn); side.appendChild(saveCnt);
+      side.appendChild(repBtn); side.appendChild(repCnt);
+      side.appendChild(pinBtn);
+      card.appendChild(side);
+
+      var meta = document.createElement('div');
+      meta.className = 'tt-bottom-meta';
+      meta.innerHTML =
+        '<div class="tt-author-row"><b>' + esc(m.author) + '</b>' +
+        (m.pinned ? '<span class="pill-tag" style="background:#fe2c55;color:#fff;">مثبت</span>' : '') + '</div>' +
+        '<div>' + esc(m.caption) + '</div>' +
+        (m.song ? '<div style="font-size:12px;color:#f472b6;">🎵 ' + esc(m.song.title) + '</div>' : '');
+      var followBtn = document.createElement('button');
+      followBtn.type = 'button';
+      followBtn.className = 'tt-follow-pill' + (isFollowing ? ' following' : '');
+      followBtn.textContent = isFollowing ? 'أتابعه' : '+ متابعة';
+      followBtn.onclick = function () {
+        ttFollowing[authorKey] = !ttFollowing[authorKey];
+        renderTikTok(); renderTtProfile();
+      };
+      meta.querySelector('.tt-author-row').appendChild(followBtn);
+      card.appendChild(meta);
+
+      var cmtBox = document.createElement('div');
+      cmtBox.className = 'tt-comments-box';
+      cmtBox.innerHTML = '<div style="font-size:12px;font-weight:800;">التعليقات</div>' +
+        (m.comments.map(function (c) { return '<div style="font-size:12px;color:#e2e8f0;"><b>' + esc(c.by) + ':</b> ' + esc(c.text) + '</div>'; }).join('') || '<div style="font-size:11px;color:#94a3b8;">لا توجد تعليقات</div>');
+      var row = document.createElement('div'); row.className = 'row';
+      var inp = document.createElement('input'); inp.placeholder = 'اكتب تعليقاً...';
+      var send = document.createElement('button'); send.type = 'button'; send.className = 'btn sm'; send.textContent = 'إرسال';
+      send.onclick = function () {
+        var txt = inp.value.trim();
+        if (!txt) return;
+        m.comments.push({ by: state.profile.name, text: txt });
+        ttInbox.unshift({ text: 'تعليق جديد على مقطع ' + m.author + ': ' + txt, at: new Date().toLocaleTimeString('ar-SA') });
+        saveState(); renderTikTok();
+      };
+      row.appendChild(inp); row.appendChild(send); cmtBox.appendChild(row);
+      cmtBtn.onclick = function () { cmtBox.classList.toggle('open'); };
+      card.appendChild(cmtBox);
+
+      feed.appendChild(card);
+    });
+  }
+
+  // Mobile Camera ONLY (NO screen share)
+  var camStream = null;
+  var facingMode = 'environment';
+  function startMobileCamera() {
+    if (camStream) camStream.getTracks().forEach(function (t) { t.stop(); });
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast('الكاميرا غير مدعومة');
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: facingMode }, audio: false })
+      .then(function (s) { camStream = s; byId('cam-preview').srcObject = s; toast('تم تشغيل الكاميرا'); })
+      .catch(function () { toast('اسمح بإذن الكاميرا في المتصفح'); });
+  }
+  bindTap(byId('btn-cam-start'), startMobileCamera);
+  bindTap(byId('btn-cam-switch'), function () {
+    facingMode = facingMode === 'environment' ? 'user' : 'environment';
+    startMobileCamera();
+  });
+  bindTap(byId('btn-capture'), function () {
+    var vid = byId('cam-preview');
+    if (!vid || !vid.videoWidth) return toast('شغّل الكاميرا أولاً');
+    var c = document.createElement('canvas');
+    c.width = vid.videoWidth; c.height = vid.videoHeight;
+    c.getContext('2d').drawImage(vid, 0, 0);
+    state.gallery.unshift(c.toDataURL('image/jpeg', 0.8));
+    saveState(false);
+    renderGallery();
+    toast('تم حفظ الصورة في معرض الكاميرا');
+  });
+
+  function renderGallery() {
+    var box = byId('gallery-list');
+    if (!box) return;
+    if (!state.gallery.length) {
+      box.innerHTML = '<div style="grid-column:1/-1;font-size:12px;color:#94a3b8;">التقط صوراً بالكاميرا لتظهر هنا.</div>';
+      return;
+    }
+    box.innerHTML = '';
+    state.gallery.forEach(function (url) {
+      var d = document.createElement('div');
+      d.className = 'wall-item' + (state.wallpaper === url ? ' selected' : '');
+      d.innerHTML = '<img src="' + url + '" />';
+      d.onclick = function () {
+        state.wallpaper = url;
+        saveState(false);
+        renderGallery();
+        toast('تم تعيين الخلفية');
+      };
+      box.appendChild(d);
+    });
+  }
+
+  function renderWallpaperGallery() {
+    var box = byId('wallpaper-gallery');
+    if (!box) return;
+    if (!state.gallery.length) {
+      box.innerHTML = '<div style="grid-column:1/-1;font-size:12px;color:#94a3b8;">لا توجد صور في معرض الكاميرا بعد.</div>';
+      return;
+    }
+    box.innerHTML = '';
+    state.gallery.forEach(function (url) {
+      var d = document.createElement('div');
+      d.className = 'wall-item' + (state.wallpaper === url ? ' selected' : '');
+      d.innerHTML = '<img src="' + url + '" />';
+      d.onclick = function () {
+        state.wallpaper = url;
+        saveState(false);
+        renderWallpaperGallery();
+        toast('تم تغيير خلفية الجوال');
+      };
+      box.appendChild(d);
+    });
+  }
+  bindTap(byId('btn-reset-wallpaper'), function () {
+    state.wallpaper = '';
+    saveState(false);
+    renderWallpaperGallery();
+    toast('تمت إزالة الخلفية');
+  });
+
+  // Radio
+  bindTap(byId('btn-radio-join'), function () {
+    var f = parseFloat(byId('radio-freq-input').value || '100.0');
+    if (isNaN(f)) return toast('موجة غير صحيحة');
+    byId('radio-freq-txt').textContent = f.toFixed(1);
+    byId('radio-status-txt').textContent = 'متصل على ' + f.toFixed(1);
+    byId('radio-talk-btn').disabled = false;
+  });
+  bindTap(byId('btn-freq-down'), function () { byId('radio-freq-txt').textContent = Math.max(1, (parseFloat(byId('radio-freq-txt').textContent) || 100) - 0.5).toFixed(1); });
+  bindTap(byId('btn-freq-up'), function () { byId('radio-freq-txt').textContent = ((parseFloat(byId('radio-freq-txt').textContent) || 100) + 0.5).toFixed(1); });
+  var talking = false;
+  bindTap(byId('radio-talk-btn'), function () {
+    talking = !talking;
+    byId('radio-talk-btn').classList.toggle('active', talking);
+    byId('radio-talk-btn').textContent = talking ? 'إيقاف الكلام' : 'بدء الكلام';
+  });
+  bindTap(byId('btn-radio-leave'), function () { talking = false; byId('radio-talk-btn').disabled = true; byId('radio-talk-btn').classList.remove('active'); byId('radio-talk-btn').textContent = 'بدء الكلام'; byId('radio-status-txt').textContent = 'غير متصل'; });
+
+  // Settings
+  bindTap(byId('btn-save-profile'), function () {
+    state.profile.name = byId('cfg-name').value.trim() || 'لاعب مدينة القانون';
+    var p = normPhone(byId('cfg-phone').value);
+    if (p.length >= 7) state.profile.phone = p;
+    saveState(); toast('تم حفظ الحساب');
+  });
+  bindTap(byId('btn-save-cloud'), function () {
+    state.cloud = {
+      url: byId('sb-url').value.trim(),
+      key: byId('sb-key').value.trim(),
+      room: byId('sb-room').value.trim() || 'lawcity_main'
+    };
+    saveState(false); updateCloudUI(); pullCloud(); toast('تم حفظ الربط');
+  });
+  bindTap(byId('btn-sync-now'), function () { pushCloud(); pullCloud(); toast('تمت المزامنة'); });
+
+  function tickClock() {
+    var d = new Date();
+    var hm = d.toTimeString().slice(0, 5);
+    if (byId('clock-top')) byId('clock-top').textContent = hm;
+    if (byId('lock-clock')) byId('lock-clock').textContent = hm;
+    if (byId('lock-date')) byId('lock-date').textContent = d.toLocaleDateString('ar-SA', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  setInterval(tickClock, 1000); tickClock();
+  renderHomeMeta(); applyWallpaper();
+})();
+</script>
+</body>
+</html>
