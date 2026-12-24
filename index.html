@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>مدينة القانون - RP Phone</title>
+<style>
+  :root {
+    --bg: #07090d;
+    --glass: rgba(20, 24, 33, 0.9);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --text: #f8fafc;
+    --accent: #3b82f6;
+    --green: #22c55e;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100dvh;
+    background: radial-gradient(circle at 50% 0%, #172033 0%, var(--bg) 65%);
+    color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Tahoma, sans-serif;
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
+  }
+  .phone-shell {
+    width: 100%; height: 100dvh; max-width: 430px; max-height: 920px;
+    background: #0b0e14; position: relative; overflow: hidden;
+    display: flex; flex-direction: column;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  @media (min-width: 640px) {
+    .phone-shell { height: 92dvh; border-radius: 44px; box-shadow: 0 24px 80px rgba(0,0,0,0.75); }
+  }
+  .status-bar {
+    height: 44px; padding: 10px 18px 4px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; font-weight: 700; z-index: 30; flex-shrink: 0;
+  }
+  .island {
+    width: 112px; height: 26px; background: #000; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 10px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  .banner {
+    position: absolute; top: 52px; left: 12px; right: 12px; z-index: 60;
+    background: rgba(18, 22, 31, 0.96); border: 1px solid var(--glass-border);
+    border-radius: 18px; padding: 10px 14px; display: none; gap: 10px; align-items: center; cursor: pointer;
+  }
+  .banner.show { display: flex; }
+  .screen { display: none; flex: 1; min-height: 0; flex-direction: column; position: relative; z-index: 5; }
+  .screen.active { display: flex; }
+  .lock-screen {
+    justify-content: space-between; align-items: center; padding: 32px 22px 28px; text-align: center;
+    background: linear-gradient(180deg, #132238 0%, #090c12 100%);
+  }
+  .lock-clock { font-size: 62px; font-weight: 800; line-height: 1; margin-top: 10px; }
+  .lock-btn {
+    width: 100%; max-width: 300px; padding: 16px; border-radius: 999px; border: 0;
+    background: #fff; color: #090c12; font-size: 17px; font-weight: 800; cursor: pointer;
+    position: relative; z-index: 50; touch-action: manipulation; display: block;
+  }
+  .home-screen { padding: 10px 18px 14px; justify-content: space-between; }
+  .profile-pill {
+    text-align: center; padding: 8px 12px; border-radius: 16px;
+    background: var(--glass); border: 1px solid var(--glass-border); font-size: 13px;
+  }
+  .app-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 20px;
+    padding: 14px 6px; overflow-y: auto; flex: 1; align-content: start;
+  }
+  .app-tile {
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    cursor: pointer; position: relative; user-select: none; background: transparent; border: 0; color: inherit;
+    padding: 0; touch-action: manipulation;
+  }
+  .app-icon {
+    width: 70px; height: 70px; border-radius: 20px; display: flex; align-items: center; justify-content: center;
+    font-size: 30px; box-shadow: 0 10px 24px rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.18);
+  }
+  .app-label { font-size: 13px; font-weight: 700; }
+  .badge {
+    position: absolute; top: -4px; right: calc(50% - 42px); min-width: 20px; height: 20px;
+    border-radius: 999px; background: var(--red); color: #fff; font-size: 11px; font-weight: 800;
+    display: none; align-items: center; justify-content: center; padding: 0 5px;
+  }
+  .badge.show { display: flex; }
+  .dock {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 12px 16px;
+    border-radius: 28px; background: var(--glass); border: 1px solid var(--glass-border);
+  }
+  .dock .app-icon { width: 56px; height: 56px; border-radius: 16px; font-size: 24px; margin: 0 auto; }
+  .app-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 14px; border-bottom: 1px solid var(--glass-border); background: rgba(11,14,20,0.92); flex-shrink: 0;
+  }
+  .back-btn { background: rgba(255,255,255,0.16); color: #fff; border: 0; border-radius: 12px; padding: 7px 12px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+  .app-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  input, textarea, select {
+    width: 100%; border-radius: 12px; border: 1px solid var(--glass-border);
+    background: rgba(255,255,255,0.06); color: #fff; padding: 10px 12px; font-size: 14px; outline: none;
+  }
+  .btn { border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 800; font-size: 14px; cursor: pointer; color: #fff; background: var(--accent); touch-action: manipulation; }
+  .btn.green { background: var(--green); color: #052e16; }
+  .btn.red { background: var(--red); }
+  .btn.ghost { background: rgba(255,255,255,0.12); }
+  .btn.sm { padding: 6px 10px; font-size: 12px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border); color: #e2e8f0; cursor: pointer;
+  }
+  .chip.active { background: #ec4899; color: #fff; border-color: transparent; }
+  .sound-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 10px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+    font-size: 12px;
+  }
+  .radio-shell { background: linear-gradient(180deg, #272d38, #141820); border: 2px solid #3b4456; border-radius: 24px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .radio-lcd { background: #0c1914; border: 2px solid #224435; border-radius: 16px; padding: 14px; text-align: center; color: #6ee7b7; }
+  .radio-freq { font-size: 36px; font-weight: 900; }
+  .talk-btn { padding: 16px; font-size: 17px; border-radius: 16px; background: #2563eb; }
+  .talk-btn.active { background: #dc2626; box-shadow: 0 0 0 4px rgba(220,38,38,0.28); }
+  .cam-stage { flex: 1; min-height: 220px; border-radius: 18px; overflow: hidden; background: #000; position: relative; display: flex; align-items: center; justify-content: center; }
+  .cam-stage video { width: 100%; height: 100%; object-fit: cover; }
+  .cam-stage.screen-mode video { object-fit: contain; }
+  .media-thumb { width: 100%; max-height: 240px; border-radius: 14px; object-fit: cover; background: #000; }
+  .home-bar { height: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; background: transparent; border: 0; width: 100%; z-index: 25; touch-action: manipulation; }
+  .home-bar::after { content: ""; width: 120px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.55); }
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+    background: rgba(15,23,42,0.96); color: #fff; padding: 9px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; z-index: 90; display: none; border: 1px solid var(--glass-border);
+  }
+  .toast.show { display: block; }
+  .diag-bar {
+    font-size: 11px; color: #86efac; background: rgba(20,83,45,0.35); border: 1px solid rgba(34,197,94,0.35);
+    border-radius: 10px; padding: 6px 10px; text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="phone-shell" id="phone-shell">
+  <div class="status-bar">
+    <span id="clock-top">09:41</span>
+    <div class="island"><span class="dot" id="sync-dot"></span><span>مدينة القانون</span></div>
+    <span>5G</span>
+  </div>
+
+  <div class="banner" id="push-banner">
+    <div id="banner-icon" style="font-size:24px;">💬</div>
+    <div style="flex:1; min-width:0;">
+      <div id="banner-title" style="font-size:13px; font-weight:800;">إشعار</div>
+      <div id="banner-body" style="font-size:12px; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+    </div>
+  </div>
+
+  <section class="screen lock-screen active" id="screen-lock">
+    <div>
+      <div style="font-size:14px; color:#cbd5e1;">مدينة القانون • RP</div>
+      <div class="lock-clock" id="lock-clock">09:41</div>
+      <div id="lock-date" style="font-size:14px; color:#94a3b8; margin-top:6px;"></div>
+    </div>
+    <div class="card" style="width:100%; text-align:center;">
+      <div style="font-size:13px; color:#cbd5e1;">حسابك ورقمك محفوظان تلقائياً على هذا الجهاز</div>
+      <div class="diag-bar" id="js-status">جاهز — اضغط فتح قفل الجوال</div>
+    </div>
+    <button type="button" class="lock-btn" id="btn-unlock">فتح قفل الجوال</button>
+  </section>
+
+  <section class="screen home-screen" id="screen-home">
+    <div class="profile-pill">
+      <strong id="home-name">لاعب مدينة القانون</strong> • <span id="home-phone" dir="ltr">0500000000</span>
+    </div>
+    <div class="app-grid">
+      <button type="button" class="app-tile" data-app="phone"><div class="app-icon" style="background:linear-gradient(135deg,#22c55e,#15803d);">📞</div><div class="app-label">الهاتف</div></button>
+      <button type="button" class="app-tile" data-app="whatsapp"><div class="badge" id="badge-wa">0</div><div class="app-icon" style="background:linear-gradient(135deg,#16a34a,#065f46);">💬</div><div class="app-label">واتساب</div></button>
+      <button type="button" class="app-tile" data-app="x"><div class="badge" id="badge-x">0</div><div class="app-icon" style="background:linear-gradient(135deg,#1e293b,#020617);">𝕏</div><div class="app-label">منصة X</div></button>
+      <button type="button" class="app-tile" data-app="tiktok"><div class="badge" id="badge-tt">0</div><div class="app-icon" style="background:linear-gradient(135deg,#ec4899,#06b6d4);">🎵</div><div class="app-label">تيك توك</div></button>
+      <button type="button" class="app-tile" data-app="camera"><div class="app-icon" style="background:linear-gradient(135deg,#475569,#1e293b);">📷</div><div class="app-label">الكاميرا</div></button>
+      <button type="button" class="app-tile" data-app="radio"><div class="app-icon" style="background:linear-gradient(135deg,#f59e0b,#b45309);">📻</div><div class="app-label">الراديو</div></button>
+      <button type="button" class="app-tile" data-app="settings" style="grid-column:1 / -1; justify-self:center;"><div class="app-icon" style="background:linear-gradient(135deg,#64748b,#334155);">⚙️</div><div class="app-label">الإعدادات</div></button>
+    </div>
+    <div class="dock">
+      <button type="button" class="app-tile" data-app="phone"><div class="app-icon" style="background:#22c55e;">📞</div></button>
+      <button type="button" class="app-tile" data-app="whatsapp"><div class="app-icon" style="background:#16a34a;">💬</div></button>
+      <button type="button" class="app-tile" data-app="camera"><div class="app-icon" style="background:#475569;">📷</div></button>
+    </div>
+  </section>
+
+  <section class="screen" id="app-phone">
+    <div class="app-header"><button type="button" class="back-btn" data-home="1">الرئيسية</button><strong>الهاتف</strong><span></span></div>
+    <div class="app-body">
+      <div class="card">
+        <input id="dial-phone" type="tel" inputmode="numeric" placeholder="اكتب رقم اللاعب فقط (مثال: 0501234567)" />
+        <div class="row">
+          <button type="button" class="btn green" style="flex:1;" id="btn-call">اتصال</button>
+          <button type="button" class="btn red" id="btn-end-call">إنهاء</button>
+        </div>
+        <div id="call-status" style="font-size:13px; color:#cbd5e1; text-align:center;">جاهز للاتصال</div>
+      </div>
+      <div class="card"><strong>سجل المكالمات</strong><div id="call-logs" style="display:flex; flex-direction:column; gap:6px; font-size:13px;"></div></div>
+    </div>
+  </section>
+
+  <section class="screen" id="app-whatsapp">
+    <div class="app-header">
+      <button type="button" class="back-btn" data-home="1">الرئيسية</button>
+      <strong>واتساب</strong>
+      <button type="button" class="back-btn" id="btn-toggle-group">+ قروب</button>
+    </div>
+    <div class="app-body">
+      <div class="card" id="group-builder" style="display:none;">
+        <strong>إنشاء قروب (عصابة / شرطة)</strong>
+        <input id="grp-name" placeholder="اسم القروب" />
+        <div class="row">
+          <input id="grp-member" type="tel" inputmode="numeric" placeholder="رقم عضو (أرقام فقط)" />
+          <button type="button" class="btn" id="btn-add-member">إضافة</button>
+        </div>
+        <div id="grp-members-list" style="font-size:12px; color:#94a3b8;"></div>
+        <button type="button" class="btn green" id="btn-create-group">إنشاء القروب</button>
+      </div>
+      <div class="card">
+        <div class="row">
+          <input id="wa-target-phone" type="tel" inputmode="numeric" placeholder="اكتب رقم الشخص فقط لفتح شات" />
+          <button type="button" class="btn green" id="btn-open-chat">فتح</button>
+        </div>
+        <div id="wa-chat-list" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
+      <div class="card" style="flex:1; min-height:220px;">
+        <div id="wa-active-title" style="font-weight:800; font-size:14px;">اختر رقماً أو قروباً</div>
+        <div id="wa-messages" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px; max-height:260px;"></div>
+        <div class="row">
+          <input id="wa-text" placeholder="اكتب رسالة..." />
+          <button type="button" class="btn green" id="btn-send-wa">إرسال</button>
+        </div>
+        <div class="row">
+          <input type="file" id="wa-media" accept="image/*,video/*" style="font-size:12px;" />
+          <button type="button" class="btn ghost" id="wa-voice-btn">🎤 صوت</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="app-x">
+    <div class="app-header"><button type="button" class="back-btn" data-home="1">الرئيسية</button><strong>منصة X</strong><span></span></div>
+    <div class="app-body">
+      <div class="card">
+        <textarea id="x-text" rows="2" placeholder="اكتب تغريدة (نص، فيديو، أو رسالة صوتية)..."></textarea>
+        <div class="row">
+          <input type="file" id="x-media" accept="image/*,video/*" style="font-size:12px;" />
+          <button type="button" class="btn ghost" id="x-voice-btn">🎤 صوت</button>
+          <button type="button" class="btn" id="btn-post-x">نشر</button>
+        </div>
+        <div id="x-voice-preview" style="font-size:12px; color:#6ee7b7;"></div>
+      </div>
+      <div id="x-feed" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="app-tiktok">
+    <div class="app-header"><button type="button" class="back-btn" data-home="1">الرئيسية</button><strong>تيك توك</strong><span id="tt-count" style="font-size:11px; color:#f472b6;">221 أغنية</span></div>
+    <div class="app-body">
+      <div class="card">
+        <div style="font-size:12px; color:#94a3b8;">صور وفيديوهات فقط + مكتبة صوتية مسمّاة (221 أغنية + رفع من جهازك)</div>
+        <input id="tt-caption" placeholder="وصف قصير للمقطع/الصورة" />
+        <div class="row">
+          <input type="file" id="tt-media" accept="image/*,video/*" style="font-size:12px;" />
+          <button type="button" class="btn" style="background:#ec4899;" id="btn-post-tt">رفع</button>
+        </div>
+
+        <div style="border-top:1px solid var(--glass-border); padding-top:8px; display:flex; flex-direction:column; gap:8px;">
+          <div class="row" style="justify-content:space-between;">
+            <strong style="font-size:13px;">مكتبة الأغاني</strong>
+            <span id="tt-selected-song" style="font-size:12px; color:#6ee7b7;">بدون أغنية</span>
+          </div>
+          <div class="chips" id="tt-cat-chips"></div>
+          <input id="tt-song-search" placeholder="ابحث باسم الأغنية أو الفئة..." />
+          <div class="row">
+            <input type="file" id="tt-custom-audio" accept="audio/*" style="font-size:11px;" />
+            <button type="button" class="btn ghost sm" id="btn-clear-song">إلغاء الصوت</button>
+          </div>
+          <div id="tt-song-list" style="max-height:185px; overflow-y:auto; display:flex; flex-direction:column; gap:5px;"></div>
+        </div>
+      </div>
+      <div id="tt-feed" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="app-camera">
+    <div class="app-header"><button type="button" class="back-btn" data-home="1">الرئيسية</button><strong>الكاميرا</strong><span></span></div>
+    <div class="app-body">
+      <div class="row">
+        <button type="button" class="btn ghost" style="flex:1;" id="btn-cam-user">كاميرا الجوال</button>
+        <button type="button" class="btn ghost" style="flex:1;" id="btn-cam-screen">تصوير اللعبة/الشاشة</button>
+      </div>
+      <div class="cam-stage" id="cam-stage"><video id="cam-preview" playsinline muted autoplay></video></div>
+      <div class="row">
+        <button type="button" class="btn green" style="flex:1;" id="btn-capture">التقاط صورة</button>
+        <button type="button" class="btn red" id="rec-btn" style="flex:1;">بدء فيديو</button>
+      </div>
+      <div id="cam-timer" style="text-align:center; font-size:13px; color:#f87171;"></div>
+      <div class="card"><strong>المعرض</strong><div id="gallery-list" style="display:flex; flex-direction:column; gap:10px;"></div></div>
+    </div>
+  </section>
+
+  <section class="screen" id="app-radio">
+    <div class="app-header"><button type="button" class="back-btn" data-home="1">الرئيسية</button><strong>الراديو</strong><span></span></div>
+    <div class="app-body">
+      <div class="radio-shell">
+        <div class="radio-lcd">
+          <div style="font-size:12px;">RADIO • WALKIE-TALKIE</div>
+          <div class="radio-freq" id="radio-freq-txt">100.0</div>
+          <div id="radio-status-txt" style="font-size:12px; color:#a7f3d0;">غير متصل بالموجة</div>
+        </div>
+        <div class="row">
+          <input id="radio-freq-input" type="text" inputmode="decimal" placeholder="اكتب الموجة (مثال: 104.5)" />
+          <button type="button" class="btn green" id="btn-radio-join">دخول الموجة</button>
+        </div>
+        <button type="button" class="btn talk-btn" id="radio-talk-btn" disabled>بدء الكلام</button>
+        <div class="row">
+          <button type="button" class="btn ghost" style="flex:1;" id="btn-freq-down">موجة -</button>
+          <button type="button" class="btn ghost" style="flex:1;" id="btn-freq-up">موجة +</button>
+          <button type="button" class="btn ghost" style="flex:1;" id="btn-radio-leave">خروج</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="app-settings">
+    <div class="app-header"><button type="button" class="back-btn" data-home="1">الرئيسية</button><strong>الإعدادات</strong><span></span></div>
+    <div class="app-body">
+      <div class="card">
+        <strong>حسابك المحفوظ (يبقى بعد الخروج)</strong>
+        <input id="cfg-name" placeholder="اسم الشخصية" />
+        <input id="cfg-phone" type="tel" inputmode="numeric" placeholder="رقم الجوال (أرقام فقط)" />
+        <button type="button" class="btn green" id="btn-save-profile">حفظ الحساب</button>
+      </div>
+      <div class="card">
+        <strong>مزامنة السحابة (BroadcastChannel + LocalStorage)</strong>
+        <div style="font-size:12px; color:#94a3b8;">المزامنة الفورية شغالة بين التبويبات المفتوحة، والحفظ الدائم محفوظ على الجهاز.</div>
+      </div>
+    </div>
+  </section>
+
+  <button type="button" class="home-bar" data-home="1" aria-label="الرئيسية"></button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'law_city_ios18_v7_fixed';
+  var channel = null;
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      channel = new BroadcastChannel('law_city_sync_v1');
+    }
+  } catch (_) { channel = null; }
+
+  function byId(id) { return document.getElementById(id); }
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
+  function normalizePhone(v) { return String(v || '').replace(/\D/g, ''); }
+
+  function showScreen(id) {
+    var screens = document.querySelectorAll('.screen');
+    for (var i = 0; i < screens.length; i++) screens[i].classList.remove('active');
+    var target = byId(id);
+    if (target) target.classList.add('active');
+  }
+
+  function toast(msg) {
+    var el = byId('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(window._t);
+    window._t = setTimeout(function () { el.classList.remove('show'); }, 2000);
+  }
+
+  function createDefaultState() {
+    return {
+      profile: { name: 'لاعب مدينة القانون', phone: '0500000000', online: true, lastSeen: Date.now() },
+      activeApp: 'lock',
+      badges: { wa: 0, x: 0, tt: 0 },
+      chats: {},
+      tweets: [],
+      tiktoks: [],
+      callLogs: [],
+      gallery: []
+    };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      var base = createDefaultState();
+      if (!raw) return base;
+      var parsed = JSON.parse(raw);
+      return {
+        profile: Object.assign({}, base.profile, parsed.profile || {}),
+        activeApp: 'lock',
+        badges: Object.assign({}, base.badges, parsed.badges || {}),
+        chats: parsed.chats && typeof parsed.chats === 'object' ? parsed.chats : {},
+        tweets: Array.isArray(parsed.tweets) ? parsed.tweets : [],
+        tiktoks: Array.isArray(parsed.tiktoks) ? parsed.tiktoks : [],
+        callLogs: Array.isArray(parsed.callLogs) ? parsed.callLogs : [],
+        gallery: Array.isArray(parsed.gallery) ? parsed.gallery : []
+      };
+    } catch (_) { return createDefaultState(); }
+  }
+
+  var state = loadState();
+  var activeChatId = null;
+  var draftGroupMembers = [];
+  var bannerAppTarget = null;
+  var selectedSong = null;
+  var activeSongCat = 'الكل';
+  var previewStopper = null;
+  var pendingXAudio = null;
+
+  var SONG_CATEGORIES = ['الكل', 'تهامي', 'عربي', 'راب', 'ركلس', 'خليجي', 'عراقي حزين', 'بيتات'];
+  var SONGS = (function () {
+    var list = [
+      { id: 'trk_sahil', title: 'رجال الساحل', cat: 'تهامي', freq: 247, bpm: 126, style: 'tihama' },
+      { id: 'trk_1', title: 'ليل جازان', cat: 'تهامي', freq: 233, bpm: 122, style: 'tihama' },
+      { id: 'trk_2', title: 'نبض المدينة', cat: 'عربي', freq: 293, bpm: 114, style: 'arabic' },
+      { id: 'trk_3', title: 'فزعة حيّنا', cat: 'راب', freq: 130, bpm: 96, style: 'rap' },
+      { id: 'trk_4', title: 'إسفلت مشتعل', cat: 'ركلس', freq: 185, bpm: 148, style: 'drill' },
+      { id: 'trk_5', title: 'عودة الرياض', cat: 'خليجي', freq: 293, bpm: 116, style: 'gulf' },
+      { id: 'trk_6', title: 'دمعة بغداد', cat: 'عراقي حزين', freq: 220, bpm: 72, style: 'sad' },
+      { id: 'trk_7', title: 'عزوة النشامى', cat: 'بيتات', freq: 110, bpm: 106, style: 'beats' }
+    ];
+    for (var i = 8; i <= 221; i++) {
+      var cat = SONG_CATEGORIES[(i % (SONG_CATEGORIES.length - 1)) + 1];
+      list.push({ id: 'trk_' + i, title: cat + ' #' + i, cat: cat, freq: 140 + (i % 180), bpm: 110, style: 'arabic' });
+    }
+    return list;
+  })();
+
+  function renderHomeMeta() {
+    if (byId('home-name')) byId('home-name').textContent = state.profile.name;
+    if (byId('home-phone')) byId('home-phone').textContent = state.profile.phone;
+    function setBadge(id, n) {
+      var el = byId(id);
+      if (!el) return;
+      el.textContent = n;
+      el.classList.toggle('show', n > 0);
+    }
+    setBadge('badge-wa', state.badges.wa);
+    setBadge('badge-x', state.badges.x);
+    setBadge('badge-tt', state.badges.tt);
+  }
+
+  function saveState(broadcast) {
+    state.profile.lastSeen = Date.now();
+    state.profile.online = true;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    if (broadcast !== false && channel) {
+      try { channel.postMessage({ type: 'state', state: state, sender: state.profile.phone }); } catch (_) {}
+    }
+    renderHomeMeta();
+  }
+
+  function stopSongPreview() {
+    if (previewStopper) { previewStopper(); previewStopper = null; }
+  }
+
+  function openApp(name) {
+    state.activeApp = name;
+    if (name === 'whatsapp') state.badges.wa = 0;
+    if (name === 'x') state.badges.x = 0;
+    if (name === 'tiktok') state.badges.tt = 0;
+    saveState(false);
+
+    if (name === 'lock') showScreen('screen-lock');
+    else if (name === 'home') showScreen('screen-home');
+    else showScreen('app-' + name);
+
+    if (name === 'whatsapp') renderWhatsApp();
+    if (name === 'x') renderX();
+    if (name === 'tiktok') {
+      if (byId('tt-count')) byId('tt-count').textContent = SONGS.length + ' أغنية';
+      renderCatChips(); renderSongLibrary(); renderTikTok();
+    }
+    if (name === 'phone') renderCallLogs();
+    if (name === 'camera') renderGallery();
+    if (name === 'settings') {
+      if (byId('cfg-name')) byId('cfg-name').value = state.profile.name;
+      if (byId('cfg-phone')) byId('cfg-phone').value = state.profile.phone;
+    }
+  }
+
+  function unlockPhone() {
+    openApp('home');
+    toast('تم فتح القفل');
+  }
+
+  function goHome() {
+    stopSongPreview();
+    openApp('home');
+  }
+
+  function tickClock() {
+    var now = new Date();
+    var hm = now.toTimeString().slice(0, 5);
+    if (byId('clock-top')) byId('clock-top').textContent = hm;
+    if (byId('lock-clock')) byId('lock-clock').textContent = hm;
+    if (byId('lock-date')) byId('lock-date').textContent = now.toLocaleDateString('ar-SA', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  setInterval(tickClock, 1000);
+  tickClock();
+
+  function fileToDataUrl(file) {
+    return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsDataURL(file); });
+  }
+
+  function renderCallLogs() {
+    byId('call-logs').innerHTML = state.callLogs.slice(0, 12).map(function (l) {
+      return '<div>' + esc(l.phone) + ' — <b>' + esc(l.status) + '</b> (' + esc(l.at) + ')</div>';
+    }).join('') || 'لا توجد مكالمات';
+  }
+
+  function renderWhatsApp() {
+    var myPhone = normalizePhone(state.profile.phone);
+    var list = Object.keys(state.chats).map(function (k) { return state.chats[k]; }).filter(function (c) { return c.members.indexOf(myPhone) !== -1; });
+    var listEl = byId('wa-chat-list');
+    listEl.innerHTML = '';
+    list.forEach(function (c) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn ghost';
+      btn.textContent = (c.type === 'group' ? '👥 ' : '') + c.name;
+      btn.onclick = function () { activeChatId = c.id; renderWhatsApp(); };
+      listEl.appendChild(btn);
+    });
+    var chat = state.chats[activeChatId];
+    byId('wa-active-title').textContent = chat ? (chat.type === 'group' ? 'قروب: ' + chat.name : 'رقم: ' + chat.name) : 'اختر رقماً أو قروباً';
+    byId('wa-messages').innerHTML = (chat ? chat.messages : []).map(function (m) {
+      return '<div style="padding:8px 10px;border-radius:12px;background:' + (m.sender === myPhone ? '#14532d' : '#1e293b') + ';">' +
+        '<div style="font-size:11px;color:#cbd5e1;">' + esc(m.senderName) + ' (' + esc(m.sender) + ')</div>' +
+        (m.text ? '<div>' + esc(m.text) + '</div>' : '') + '</div>';
+    }).join('');
+  }
+
+  function renderX() {
+    var me = normalizePhone(state.profile.phone);
+    var feed = byId('x-feed');
+    feed.innerHTML = '';
+    if (!state.tweets.length) { feed.innerHTML = '<div class="card">لا توجد تغريدات بعد</div>'; return; }
+    state.tweets.slice().reverse().forEach(function (t) {
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = '<div style="font-weight:800;">' + esc(t.author) + '</div>' + (t.text ? '<div>' + esc(t.text) + '</div>' : '');
+      var like = document.createElement('button');
+      like.type = 'button'; like.className = 'btn ghost';
+      like.textContent = '❤️ ' + t.likes.length;
+      like.onclick = function () {
+        var i = t.likes.indexOf(me);
+        if (i >= 0) t.likes.splice(i, 1); else t.likes.push(me);
+        saveState(); renderX();
+      };
+      card.appendChild(like);
+      feed.appendChild(card);
+    });
+  }
+
+  function renderCatChips() {
+    var box = byId('tt-cat-chips');
+    box.innerHTML = '';
+    SONG_CATEGORIES.forEach(function (c) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip' + (activeSongCat === c ? ' active' : '');
+      btn.textContent = c;
+      btn.onclick = function () { activeSongCat = c; renderCatChips(); renderSongLibrary(); };
+      box.appendChild(btn);
+    });
+  }
+
+  function renderSongLibrary() {
+    var q = (byId('tt-song-search').value || '').trim().toLowerCase();
+    var filtered = SONGS.filter(function (s) {
+      return (activeSongCat === 'الكل' || s.cat === activeSongCat) && (!q || s.title.toLowerCase().indexOf(q) !== -1);
+    }).slice(0, 40);
+    var box = byId('tt-song-list');
+    box.innerHTML = '';
+    filtered.forEach(function (s) {
+      var item = document.createElement('div');
+      item.className = 'sound-item';
+      item.innerHTML = '<div><b>' + esc(s.title) + '</b> <span style="color:#94a3b8;">(' + esc(s.cat) + ')</span></div>';
+      var pick = document.createElement('button');
+      pick.type = 'button'; pick.className = 'btn sm'; pick.style.background = '#ec4899'; pick.textContent = 'اختيار';
+      pick.onclick = function () { selectedSong = s; byId('tt-selected-song').textContent = '🎵 ' + s.title; toast('تم اختيار: ' + s.title); };
+      item.appendChild(pick);
+      box.appendChild(item);
+    });
+  }
+
+  function renderTikTok() {
+    var feed = byId('tt-feed');
+    feed.innerHTML = '';
+    if (!state.tiktoks.length) { feed.innerHTML = '<div class="card">لا توجد مقاطع أو صور</div>'; return; }
+    state.tiktoks.forEach(function (m) {
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = '<strong>' + esc(m.author) + '</strong>' + (m.caption ? '<div>' + esc(m.caption) + '</div>' : '');
+      feed.appendChild(card);
+    });
+  }
+
+  function renderGallery() {
+    byId('gallery-list').innerHTML = state.gallery.map(function (g) {
+      return g.type === 'video' ? '<video src="' + g.url + '" controls playsinline class="media-thumb"></video>' : '<img src="' + g.url + '" class="media-thumb" />';
+    }).join('') || 'المعرض فارغ';
+  }
+
+  // Direct binding with click + touchend support for mobile WebViews
+  function bindTap(el, fn) {
+    if (!el) return;
+    var fired = false;
+    el.addEventListener('touchend', function (e) {
+      fired = true;
+      e.preventDefault();
+      fn();
+      setTimeout(function () { fired = false; }, 350);
+    }, { passive: false });
+    el.addEventListener('click', function (e) {
+      if (fired) return;
+      e.preventDefault();
+      fn();
+    });
+  }
+
+  bindTap(byId('btn-unlock'), unlockPhone);
+
+  var appButtons = document.querySelectorAll('[data-app]');
+  for (var i = 0; i < appButtons.length; i++) {
+    (function (b) { bindTap(b, function () { openApp(b.getAttribute('data-app')); }); })(appButtons[i]);
+  }
+  var homeButtons = document.querySelectorAll('[data-home]');
+  for (var j = 0; j < homeButtons.length; j++) {
+    bindTap(homeButtons[j], goHome);
+  }
+
+  bindTap(byId('btn-call'), function () {
+    var p = normalizePhone(byId('dial-phone').value);
+    if (p.length < 7) return toast('اكتب رقم صحيح');
+    byId('call-status').textContent = 'جاري الاتصال بـ ' + p + '...';
+    state.callLogs.unshift({ phone: p, status: 'تمت المحاولة', at: new Date().toLocaleTimeString('ar-SA') });
+    saveState(); renderCallLogs();
+  });
+  bindTap(byId('btn-end-call'), function () { byId('call-status').textContent = 'تم إنهاء المكالمة'; });
+
+  bindTap(byId('btn-toggle-group'), function () {
+    var el = byId('group-builder');
+    el.style.display = el.style.display === 'none' ? 'flex' : 'none';
+  });
+  bindTap(byId('btn-add-member'), function () {
+    var p = normalizePhone(byId('grp-member').value);
+    if (p.length < 7) return toast('رقم غير صحيح');
+    if (draftGroupMembers.indexOf(p) === -1) draftGroupMembers.push(p);
+    byId('grp-member').value = '';
+    byId('grp-members-list').textContent = 'الأعضاء: ' + draftGroupMembers.join(', ');
+  });
+  bindTap(byId('btn-create-group'), function () {
+    var name = byId('grp-name').value.trim();
+    if (!name) return toast('اكتب اسم القروب');
+    var me = normalizePhone(state.profile.phone);
+    var id = 'group_' + Date.now();
+    state.chats[id] = { id: id, type: 'group', name: name, members: [me].concat(draftGroupMembers), messages: [] };
+    draftGroupMembers = []; byId('grp-name').value = ''; byId('grp-members-list').textContent = ''; byId('group-builder').style.display = 'none';
+    activeChatId = id; saveState(); renderWhatsApp();
+  });
+  bindTap(byId('btn-open-chat'), function () {
+    var p = normalizePhone(byId('wa-target-phone').value);
+    if (p.length < 7) return toast('اكتب الرقم فقط');
+    var me = normalizePhone(state.profile.phone);
+    var id = [me, p].sort().join('_');
+    if (!state.chats[id]) state.chats[id] = { id: id, type: 'direct', name: p, members: [me, p], messages: [] };
+    activeChatId = id; saveState(); renderWhatsApp();
+  });
+  bindTap(byId('btn-send-wa'), function () {
+    if (!activeChatId) return toast('اختر محادثة');
+    var txt = byId('wa-text').value.trim();
+    if (!txt) return;
+    state.chats[activeChatId].messages.push({ sender: normalizePhone(state.profile.phone), senderName: state.profile.name, text: txt, at: Date.now() });
+    byId('wa-text').value = ''; saveState(); renderWhatsApp();
+  });
+
+  bindTap(byId('btn-post-x'), function () {
+    var txt = byId('x-text').value.trim();
+    if (!txt) return toast('اكتب تغريدة');
+    state.tweets.push({ id: 'tw_' + Date.now(), author: state.profile.name, text: txt, likes: [], at: Date.now() });
+    byId('x-text').value = ''; saveState(); renderX();
+  });
+
+  bindTap(byId('btn-post-tt'), function () {
+    var cap = byId('tt-caption').value.trim() || (selectedSong ? selectedSong.title : 'مقطع جديد');
+    state.tiktoks.unshift({ id: 'tt_' + Date.now(), author: state.profile.name, caption: cap, song: selectedSong });
+    byId('tt-caption').value = ''; saveState(); renderTikTok();
+  });
+  bindTap(byId('btn-clear-song'), function () { selectedSong = null; byId('tt-selected-song').textContent = 'بدون أغنية'; });
+  if (byId('tt-song-search')) byId('tt-song-search').addEventListener('input', renderSongLibrary);
+
+  bindTap(byId('btn-radio-join'), function () {
+    var f = parseFloat(byId('radio-freq-input').value || '100.0');
+    if (isNaN(f)) return toast('موجة غير صحيحة');
+    byId('radio-freq-txt').textContent = f.toFixed(1);
+    byId('radio-status-txt').textContent = 'متصل على الموجة ' + f.toFixed(1) + ' MHz';
+    byId('radio-talk-btn').disabled = false;
+  });
+  bindTap(byId('btn-freq-down'), function () {
+    var f = Math.max(1, (parseFloat(byId('radio-freq-txt').textContent) || 100.0) - 0.5);
+    byId('radio-freq-txt').textContent = f.toFixed(1);
+  });
+  bindTap(byId('btn-freq-up'), function () {
+    var f = (parseFloat(byId('radio-freq-txt').textContent) || 100.0) + 0.5;
+    byId('radio-freq-txt').textContent = f.toFixed(1);
+  });
+  bindTap(byId('btn-radio-leave'), function () {
+    byId('radio-talk-btn').disabled = true;
+    byId('radio-status-txt').textContent = 'غير متصل بالموجة';
+  });
+
+  bindTap(byId('btn-save-profile'), function () {
+    state.profile.name = byId('cfg-name').value.trim() || 'لاعب مدينة القانون';
+    var p = normalizePhone(byId('cfg-phone').value);
+    if (p.length >= 7) state.profile.phone = p;
+    saveState(); toast('تم حفظ الحساب');
+  });
+
+  if (byId('js-status')) byId('js-status').textContent = 'شغال 100% — اضغط فتح قفل الجوال';
+  renderHomeMeta();
+})();
+</script>
+</body>
+</html>
